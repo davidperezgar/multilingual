@@ -2,12 +2,12 @@
 /**
  * Machine translation.
  *
- * Lang does not translate by itself. The `lang_translator` filter gives it a
+ * Multilingual does not translate by itself. The `multilingual_translator` filter gives it a
  * translator: the Content Translation of the AI plugin when it is active, or
  * the service of any other plugin. The block editor uses it to fill in what is
  * not translated.
  *
- * @package Lang
+ * @package Multilingual
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -19,7 +19,7 @@ defined( 'ABSPATH' ) || exit;
  *
  * @return array{name: string, origin: string, batch: int, callback: callable}|null Null when there is none.
  */
-function lang_get_translator() {
+function multilingual_get_translator() {
 	$defaults   = array(
 		'name'   => '',
 		'origin' => 'service',
@@ -29,10 +29,10 @@ function lang_get_translator() {
 
 	if ( function_exists( 'wp_has_ability' ) && wp_has_ability( 'ai/content-translation' ) ) {
 		$translator = array(
-			'name'     => __( 'AI', 'lang' ),
+			'name'     => __( 'AI', 'multilingual' ),
 			'origin'   => 'ai',
 			'batch'    => 1,
-			'callback' => 'lang_translate_texts_with_ai',
+			'callback' => 'multilingual_translate_texts_with_ai',
 		);
 	}
 
@@ -51,7 +51,7 @@ function lang_get_translator() {
 	 *                              source locale and the post. Returns the translations in the same order, or a WP_Error.
 	 * }
 	 */
-	$translator = apply_filters( 'lang_translator', $translator );
+	$translator = apply_filters( 'multilingual_translator', $translator );
 
 	if ( ! is_array( $translator ) || empty( $translator['callback'] ) || ! is_callable( $translator['callback'] ) ) {
 		return null;
@@ -73,20 +73,20 @@ function lang_get_translator() {
  * @param int|WP_Post $post   Post ID or object.
  * @return string[]|WP_Error Translations, in the same order.
  */
-function lang_translate_texts( array $texts, $locale, $post ) {
+function multilingual_translate_texts( array $texts, $locale, $post ) {
 	$post       = get_post( $post );
-	$translator = lang_get_translator();
+	$translator = multilingual_get_translator();
 
 	if ( ! $translator ) {
-		return new WP_Error( 'lang_no_translator', __( 'There is no translation service on this site.', 'lang' ), array( 'status' => 501 ) );
+		return new WP_Error( 'multilingual_no_translator', __( 'There is no translation service on this site.', 'multilingual' ), array( 'status' => 501 ) );
 	}
 
-	if ( ! $post || ! lang_is_site_language( $locale ) ) {
-		return new WP_Error( 'lang_invalid_language', __( 'The language is not one of the site languages.', 'lang' ), array( 'status' => 400 ) );
+	if ( ! $post || ! multilingual_is_site_language( $locale ) ) {
+		return new WP_Error( 'multilingual_invalid_language', __( 'The language is not one of the site languages.', 'multilingual' ), array( 'status' => 400 ) );
 	}
 
 	$texts  = array_values( $texts );
-	$source = in_array( $post->post_type, lang_get_block_post_types(), true ) ? lang_get_fallback_language() : lang_get_post_language( $post );
+	$source = in_array( $post->post_type, multilingual_get_block_post_types(), true ) ? multilingual_get_fallback_language() : multilingual_get_post_language( $post );
 	$result = $texts ? call_user_func( $translator['callback'], $texts, $locale, $source, $post ) : array();
 
 	if ( is_wp_error( $result ) ) {
@@ -94,7 +94,7 @@ function lang_translate_texts( array $texts, $locale, $post ) {
 	}
 
 	if ( ! is_array( $result ) || count( $result ) !== count( $texts ) || array_filter( $result, 'is_string' ) !== $result ) {
-		return new WP_Error( 'lang_translator_failed', __( 'The translation service did not return every text.', 'lang' ), array( 'status' => 502 ) );
+		return new WP_Error( 'multilingual_translator_failed', __( 'The translation service did not return every text.', 'multilingual' ), array( 'status' => 502 ) );
 	}
 
 	return array_map( 'wp_kses_post', array_values( $result ) );
@@ -111,7 +111,7 @@ function lang_translate_texts( array $texts, $locale, $post ) {
  * @param WP_Post  $post   Post.
  * @return string[]|WP_Error
  */
-function lang_translate_texts_with_ai( $texts, $locale, $source, $post ) {
+function multilingual_translate_texts_with_ai( $texts, $locale, $source, $post ) {
 	$ability = wp_get_ability( 'ai/content-translation' );
 	$result  = array();
 
@@ -120,7 +120,7 @@ function lang_translate_texts_with_ai( $texts, $locale, $source, $post ) {
 			array(
 				'post_id'         => $post->ID,
 				'content'         => $text,
-				'target_language' => strtolower( lang_locale_to_tag( $locale ) ),
+				'target_language' => strtolower( multilingual_locale_to_tag( $locale ) ),
 			)
 		);
 
@@ -144,55 +144,55 @@ function lang_translate_texts_with_ai( $texts, $locale, $source, $post ) {
  * @param mixed $languages Names keyed by lowercase language tag.
  * @return mixed
  */
-function lang_add_ai_languages( $languages ) {
+function multilingual_add_ai_languages( $languages ) {
 	if ( ! is_array( $languages ) ) {
 		return $languages;
 	}
 
-	foreach ( lang_get_languages() as $locale ) {
-		$languages += array( strtolower( lang_locale_to_tag( $locale ) ) => lang_get_language_name( $locale ) );
+	foreach ( multilingual_get_languages() as $locale ) {
+		$languages += array( strtolower( multilingual_locale_to_tag( $locale ) ) => multilingual_get_language_name( $locale ) );
 	}
 
 	return $languages;
 }
-add_filter( 'wpai_content_translation_languages', 'lang_add_ai_languages' );
+add_filter( 'wpai_content_translation_languages', 'multilingual_add_ai_languages' );
 
 /**
  * Registers the route that the editor uses.
  *
  * @since n.e.x.t
  */
-function lang_register_translate_route() {
+function multilingual_register_translate_route() {
 	register_rest_route(
-		'lang/v1',
+		'multilingual/v1',
 		'/posts/(?P<id>[\d]+)/translate',
 		array(
 			'methods'             => WP_REST_Server::CREATABLE,
 			'callback'            => static function ( WP_REST_Request $request ) {
-				return rest_ensure_response( lang_translate_texts( $request['texts'], $request['locale'], (int) $request['id'] ) );
+				return rest_ensure_response( multilingual_translate_texts( $request['texts'], $request['locale'], (int) $request['id'] ) );
 			},
 			'permission_callback' => static function ( WP_REST_Request $request ) {
 				$post = get_post( (int) $request['id'] );
 
-				if ( $post && in_array( $post->post_type, lang_get_block_post_types(), true ) ) {
+				if ( $post && in_array( $post->post_type, multilingual_get_block_post_types(), true ) ) {
 					return current_user_can( 'edit_post', $post->ID );
 				}
 
-				return lang_rest_translation_permissions( $request );
+				return multilingual_rest_translation_permissions( $request );
 			},
 			'args'                => array(
 				'id'     => array(
-					'description' => __( 'Post ID.', 'lang' ),
+					'description' => __( 'Post ID.', 'multilingual' ),
 					'type'        => 'integer',
 				),
 				'locale' => array(
-					'description' => __( 'Language to translate into.', 'lang' ),
+					'description' => __( 'Language to translate into.', 'multilingual' ),
 					'type'        => 'string',
-					'enum'        => lang_get_languages(),
+					'enum'        => multilingual_get_languages(),
 					'required'    => true,
 				),
 				'texts'  => array(
-					'description' => __( 'Texts to translate. They can have inline HTML.', 'lang' ),
+					'description' => __( 'Texts to translate. They can have inline HTML.', 'multilingual' ),
 					'type'        => 'array',
 					'items'       => array( 'type' => 'string' ),
 					'minItems'    => 1,
@@ -203,4 +203,4 @@ function lang_register_translate_route() {
 		)
 	);
 }
-add_action( 'rest_api_init', 'lang_register_translate_route' );
+add_action( 'rest_api_init', 'multilingual_register_translate_route' );

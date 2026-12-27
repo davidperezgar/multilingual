@@ -2,10 +2,10 @@
 /**
  * Tests for the search and the order in the translated fields.
  *
- * @package Lang
+ * @package Multilingual
  */
 
-class Test_Lang_Search extends Lang_TestCase {
+class Test_Multilingual_Search extends Multilingual_TestCase {
 
 	/**
 	 * Returns the IDs that a query finds.
@@ -71,7 +71,7 @@ class Test_Lang_Search extends Lang_TestCase {
 
 	public function test_visitors_do_not_find_drafts() {
 		$post_id = $this->create_translated_post( array(), array( 'title' => 'Secreto' ) );
-		lang_set_translation_status( $post_id, 'es_ES', 'draft' );
+		multilingual_set_translation_status( $post_id, 'es_ES', 'draft' );
 
 		$this->assertSame( array(), $this->find( array( 's' => 'Secreto' ) ) );
 

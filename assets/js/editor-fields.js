@@ -12,12 +12,12 @@
  *
  * Plain script on the wp.* globals, no build step yet.
  */
-( function ( wp, lang ) {
-	if ( ! lang ) {
+( function ( wp, multilingual ) {
+	if ( ! multilingual ) {
 		return;
 	}
 
-	const settings = window.langEditorSettings;
+	const settings = window.multilingualEditorSettings;
 	const el = wp.element.createElement;
 	const { Fragment, createPortal, useEffect, useMemo, useState } = wp.element;
 	const { useSelect, useDispatch } = wp.data;
@@ -27,21 +27,21 @@
 	const { PluginDocumentSettingPanel } = wp.editor;
 	const { addQueryArgs } = wp.url;
 	const { __, _n, sprintf } = wp.i18n;
-	const { ALL, BLOCKS, EDITOR, STORE } = lang;
+	const { ALL, BLOCKS, EDITOR, STORE } = multilingual;
 
-	const translateIcon = lang.translateIcon;
+	const translateIcon = multilingual.translateIcon;
 
 	/**
 	 * Returns the fields of the current post, with their values in each language.
 	 */
 	function useFields() {
-		const { source } = lang.useLanguages();
+		const { source } = multilingual.useLanguages();
 		const key = useSelect(
 			( select ) =>
 				JSON.stringify(
-					lang.getFields( select( EDITOR ).getCurrentPostType() ).map( ( field ) =>
+					multilingual.getFields( select( EDITOR ).getCurrentPostType() ).map( ( field ) =>
 						Object.assign( {}, field, {
-							values: Object.fromEntries( lang.languages.map( ( { locale } ) => [ locale, lang.getFieldValue( select, field, locale, source ) ] ) ),
+							values: Object.fromEntries( multilingual.languages.map( ( { locale } ) => [ locale, multilingual.getFieldValue( select, field, locale, source ) ] ) ),
 						} )
 					)
 				),
@@ -55,27 +55,27 @@
 	 * Returns the languages without a translation of a field.
 	 */
 	const getMissing = ( field, source ) =>
-		field.values[ source ] ? lang.languages.filter( ( { locale } ) => locale !== source && ! field.values[ locale ] ) : [];
+		field.values[ source ] ? multilingual.languages.filter( ( { locale } ) => locale !== source && ! field.values[ locale ] ) : [];
 
 	function useSaveField( field ) {
-		const { source } = lang.useLanguages();
+		const { source } = multilingual.useLanguages();
 		const { editPost } = useDispatch( EDITOR );
 
-		return ( values ) => editPost( lang.getFieldEdits( field, values, source ) );
+		return ( values ) => editPost( multilingual.getFieldEdits( field, values, source ) );
 	}
 
 	/**
 	 * Dialog with a field in every language.
 	 */
 	function TranslateDialog( { field, onClose } ) {
-		const { source } = lang.useLanguages();
+		const { source } = multilingual.useLanguages();
 		const saveField = useSaveField( field );
 		const [ values, setValues ] = useState( field.values );
-		const sorted = lang.languages.filter( ( { locale } ) => locale === source ).concat( lang.languages.filter( ( { locale } ) => locale !== source ) );
+		const sorted = multilingual.languages.filter( ( { locale } ) => locale === source ).concat( multilingual.languages.filter( ( { locale } ) => locale !== source ) );
 
 		return el(
 			Modal,
-			{ title: field.title, onRequestClose: onClose, size: 'medium', className: 'lang-dialog' },
+			{ title: field.title, onRequestClose: onClose, size: 'medium', className: 'multilingual-dialog' },
 			el(
 				'form',
 				{
@@ -86,15 +86,15 @@
 					},
 				},
 				sorted.map( ( { locale, name } ) => {
-					const note = locale === source ? __( 'Original', 'lang' ) : ! values[ locale ] && values[ source ] ? __( 'Not translated', 'lang' ) : '';
+					const note = locale === source ? __( 'Original', 'multilingual' ) : ! values[ locale ] && values[ source ] ? __( 'Not translated', 'multilingual' ) : '';
 
 					return el( TextareaControl, {
 						key: locale,
 						__nextHasNoMarginBottom: true,
-						className: 'lang-dialog__field',
+						className: 'multilingual-dialog__field',
 						rows: field.isLong ? 3 : 1,
-						label: el( Fragment, null, el( 'span', { lang: lang.tag( locale ) }, name ), note && el( 'span', { className: 'lang-dialog__note' }, note ) ),
-						lang: lang.tag( locale ),
+						label: el( Fragment, null, el( 'span', { lang: multilingual.tag( locale ) }, name ), note && el( 'span', { className: 'multilingual-dialog__note' }, note ) ),
+						lang: multilingual.tag( locale ),
 						placeholder: locale === source ? undefined : values[ source ],
 						value: values[ locale ],
 						onChange: ( value ) => setValues( Object.assign( {}, values, { [ locale ]: field.isLong ? value : value.replace( /[\r\n]+/g, ' ' ) } ) ),
@@ -102,17 +102,17 @@
 				} ),
 				el(
 					'p',
-					{ className: 'lang-dialog__help' },
+					{ className: 'multilingual-dialog__help' },
 					'post_name' === field.id
-						? __( 'If a language is left empty, its slug is made from its title.', 'lang' )
+						? __( 'If a language is left empty, its slug is made from its title.', 'multilingual' )
 						: /* translators: %s: Language name. */
-						  sprintf( __( 'If a language is left empty, the site shows the %s text.', 'lang' ), lang.languageName( source ) )
+						  sprintf( __( 'If a language is left empty, the site shows the %s text.', 'multilingual' ), multilingual.languageName( source ) )
 				),
 				el(
 					'div',
-					{ className: 'lang-dialog__actions' },
-					el( Button, { __next40pxDefaultSize: true, variant: 'tertiary', onClick: onClose }, __( 'Cancel', 'lang' ) ),
-					el( Button, { __next40pxDefaultSize: true, variant: 'primary', type: 'submit' }, __( 'Apply', 'lang' ) )
+					{ className: 'multilingual-dialog__actions' },
+					el( Button, { __next40pxDefaultSize: true, variant: 'tertiary', onClick: onClose }, __( 'Cancel', 'multilingual' ) ),
+					el( Button, { __next40pxDefaultSize: true, variant: 'primary', type: 'submit' }, __( 'Apply', 'multilingual' ) )
 				)
 			)
 		);
@@ -122,12 +122,12 @@
 	 * Translate button of a field.
 	 */
 	function TranslateButton( { field, size, className } ) {
-		const { source } = lang.useLanguages();
+		const { source } = multilingual.useLanguages();
 		const [ isOpen, setIsOpen ] = useState( false );
 		const missing = getMissing( field, source ).map( ( { name } ) => name );
 		const label = missing.length
 			? /* translators: 1: Action, such as "Translate title". 2: List of languages. */
-			  sprintf( __( '%1$s (missing %2$s)', 'lang' ), field.title, missing.join( ', ' ) )
+			  sprintf( __( '%1$s (missing %2$s)', 'multilingual' ), field.title, missing.join( ', ' ) )
 			: field.title;
 
 		return el(
@@ -137,8 +137,8 @@
 				'button',
 				{
 					type: 'button',
-					className: 'lang-translate-button ' + ( className || '' ),
-					style: { '--lang-icon-size': ( size || 16 ) + 'px' },
+					className: 'multilingual-translate-button ' + ( className || '' ),
+					style: { '--multilingual-icon-size': ( size || 16 ) + 'px' },
 					'aria-label': label,
 					title: label,
 					'aria-haspopup': 'dialog',
@@ -154,20 +154,20 @@
 	 * Language selector of the top bar.
 	 */
 	function LanguageSelector( { fields } ) {
-		const { source, edited, isAll, hasFields } = lang.useLanguages();
+		const { source, edited, isAll, hasFields } = multilingual.useLanguages();
 		const isTranslating = useSelect( ( select ) => select( STORE ).isTranslating(), [] );
 		const { blocks, drafts, unreviewed, link, isSaved } = useSelect( ( select ) => {
 			const meta = select( EDITOR ).getEditedPostAttribute( 'meta' ) || {};
 
 			return {
 				blocks: select( BLOCKS ).getBlocks(),
-				drafts: lang.languages
+				drafts: multilingual.languages
 					.map( ( { locale } ) => locale )
-					.filter( ( locale ) => 'draft' === meta[ lang.metaKey( locale, 'post_status' ) ] )
+					.filter( ( locale ) => 'draft' === meta[ multilingual.metaKey( locale, 'post_status' ) ] )
 					.join(),
-				unreviewed: lang.languages
+				unreviewed: multilingual.languages
 					.map( ( { locale } ) => locale )
-					.filter( ( locale ) => 'pending' === meta[ lang.metaKey( locale, 'post_review' ) ] )
+					.filter( ( locale ) => 'pending' === meta[ multilingual.metaKey( locale, 'post_review' ) ] )
 					.join(),
 				link: select( EDITOR ).getCurrentPostAttribute( 'link' ),
 				isSaved: ! select( EDITOR ).isEditedPostNew(),
@@ -179,44 +179,44 @@
 		const missing = useMemo(
 			() =>
 				Object.fromEntries(
-					lang.languages
+					multilingual.languages
 						.filter( ( { locale } ) => locale !== source )
 						.map( ( { locale } ) => [
 							locale,
 							// The slug is made from the title.
 							fields.filter( ( { id, values } ) => 'post_name' !== id && values[ source ] && ! values[ locale ] ).length +
-								lang.countMissing( blocks, locale, source ),
+								multilingual.countMissing( blocks, locale, source ),
 						] )
 				),
 			[ blocks, fields, source ]
 		);
-		const hidden = useMemo( () => ( isAll ? 0 : lang.countHidden( blocks, edited ) ), [ blocks, edited, isAll ] );
+		const hidden = useMemo( () => ( isAll ? 0 : multilingual.countHidden( blocks, edited ) ), [ blocks, edited, isAll ] );
 		const isTranslated = ( locale ) => fields.some( ( { values } ) => values[ locale ] );
-		const name = isAll ? __( 'All languages', 'lang' ) : lang.languageName( edited );
+		const name = isAll ? __( 'All languages', 'multilingual' ) : multilingual.languageName( edited );
 
 		function getNote( locale ) {
 			if ( locale === source ) {
-				return __( 'Original', 'lang' );
+				return __( 'Original', 'multilingual' );
 			}
 
 			if ( drafts.split( ',' ).includes( locale ) && isTranslated( locale ) ) {
-				return __( 'Draft', 'lang' );
+				return __( 'Draft', 'multilingual' );
 			}
 
 			return missing[ locale ]
 				? /* translators: %d: Number of texts without a translation. */
-				  sprintf( _n( '%d missing', '%d missing', missing[ locale ], 'lang' ), missing[ locale ] )
-				: __( 'Complete', 'lang' );
+				  sprintf( _n( '%d missing', '%d missing', missing[ locale ], 'multilingual' ), missing[ locale ] )
+				: __( 'Complete', 'multilingual' );
 		}
 
-		const choices = [ { value: ALL, label: __( 'All languages', 'lang' ) } ].concat(
-			lang.languages.map( ( item ) => ( {
+		const choices = [ { value: ALL, label: __( 'All languages', 'multilingual' ) } ].concat(
+			multilingual.languages.map( ( item ) => ( {
 				value: item.locale,
 				label: el(
 					'span',
-					{ className: 'lang-selector__item' },
-					el( 'span', { lang: lang.tag( item.locale ) }, item.name ),
-					el( 'span', { className: 'lang-selector__note' }, getNote( item.locale ) )
+					{ className: 'multilingual-selector__item' },
+					el( 'span', { lang: multilingual.tag( item.locale ) }, item.name ),
+					el( 'span', { className: 'multilingual-selector__note' }, getNote( item.locale ) )
 				),
 			} ) )
 		);
@@ -225,8 +225,8 @@
 			Fill,
 			{ name: 'PinnedItems/core' },
 			el( Dropdown, {
-				className: 'lang-selector',
-				contentClassName: 'lang-selector__popover',
+				className: 'multilingual-selector',
+				contentClassName: 'multilingual-selector__popover',
 				popoverProps: { placement: 'bottom-end' },
 				renderToggle: ( { isOpen, onToggle } ) =>
 					el(
@@ -239,9 +239,9 @@
 							'aria-expanded': isOpen,
 							'aria-haspopup': 'true',
 							/* translators: %s: Language name. */
-							'aria-label': sprintf( __( 'Editing language: %s', 'lang' ), name ),
+							'aria-label': sprintf( __( 'Editing language: %s', 'multilingual' ), name ),
 						},
-						isAll ? __( 'All', 'lang' ) : lang.languageCode( edited )
+						isAll ? __( 'All', 'multilingual' ) : multilingual.languageCode( edited )
 					),
 				renderContent: ( { onClose } ) =>
 					el(
@@ -249,7 +249,7 @@
 						null,
 						el(
 							MenuGroup,
-							{ label: __( 'Editing language', 'lang' ) },
+							{ label: __( 'Editing language', 'multilingual' ) },
 							el( MenuItemsChoice, {
 								choices,
 								value: isAll ? ALL : edited,
@@ -262,10 +262,10 @@
 						hidden > 0 &&
 							el(
 								'p',
-								{ className: 'lang-selector__hidden' },
+								{ className: 'multilingual-selector__hidden' },
 								sprintf(
 									/* translators: 1: Number of blocks. 2: Language name. */
-									_n( '%1$d block does not appear in %2$s.', '%1$d blocks do not appear in %2$s.', hidden, 'lang' ),
+									_n( '%1$d block does not appear in %2$s.', '%1$d blocks do not appear in %2$s.', hidden, 'multilingual' ),
 									hidden,
 									name
 								)
@@ -275,7 +275,7 @@
 							missing[ edited ] > 0 &&
 							el(
 								'div',
-								{ className: 'lang-selector__settings' },
+								{ className: 'multilingual-selector__settings' },
 								el(
 									Button,
 									{
@@ -286,19 +286,19 @@
 										onClick: () => translateMissing( fields, edited, source, ! isTranslated( edited ) ),
 									},
 									isTranslating
-										? __( 'Translating…', 'lang' )
+										? __( 'Translating…', 'multilingual' )
 										: /* translators: %s: Name of a translation service, or "AI". */
-										  sprintf( __( 'Translate the rest with %s', 'lang' ), settings.translator.name )
+										  sprintf( __( 'Translate the rest with %s', 'multilingual' ), settings.translator.name )
 								)
 							),
 						hasFields && el(
 							'div',
-							{ className: 'lang-selector__settings' },
+							{ className: 'multilingual-selector__settings' },
 							el( SelectControl, {
 								__nextHasNoMarginBottom: true,
-								label: __( 'Original language', 'lang' ),
+								label: __( 'Original language', 'multilingual' ),
 								value: source,
-								options: lang.languages.map( ( item ) => ( {
+								options: multilingual.languages.map( ( item ) => ( {
 									value: item.locale,
 									label: item.name,
 									disabled: item.locale !== source && isTranslated( item.locale ),
@@ -313,10 +313,10 @@
 								el( CheckboxControl, {
 									__nextHasNoMarginBottom: true,
 									/* translators: %s: Language name. */
-									label: sprintf( __( 'Keep %s as a draft', 'lang' ), name ),
-									help: __( 'Visitors see the original until you publish the translation.', 'lang' ),
+									label: sprintf( __( 'Keep %s as a draft', 'multilingual' ), name ),
+									help: __( 'Visitors see the original until you publish the translation.', 'multilingual' ),
 									checked: drafts.split( ',' ).includes( edited ),
-									onChange: ( value ) => editPost( { meta: { [ lang.metaKey( edited, 'post_status' ) ]: value ? 'draft' : '' } } ),
+									onChange: ( value ) => editPost( { meta: { [ multilingual.metaKey( edited, 'post_status' ) ]: value ? 'draft' : '' } } ),
 								} ),
 							! isAll &&
 								edited !== source &&
@@ -326,9 +326,9 @@
 									{
 										size: 'compact',
 										variant: 'secondary',
-										onClick: () => editPost( { meta: { [ lang.metaKey( edited, 'post_review' ) ]: '' } } ),
+										onClick: () => editPost( { meta: { [ multilingual.metaKey( edited, 'post_review' ) ]: '' } } ),
 									},
-									__( 'Mark as reviewed', 'lang' )
+									__( 'Mark as reviewed', 'multilingual' )
 								),
 							! isAll &&
 								edited !== source &&
@@ -338,11 +338,11 @@
 									{
 										size: 'compact',
 										variant: 'tertiary',
-										href: addQueryArgs( link, { lang: lang.tag( edited ), preview: 'true' } ),
+										href: addQueryArgs( link, { lang: multilingual.tag( edited ), preview: 'true' } ),
 										target: '_blank',
 									},
 									/* translators: %s: Language name. */
-									sprintf( __( 'Preview in %s', 'lang' ), name )
+									sprintf( __( 'Preview in %s', 'multilingual' ), name )
 								),
 							! isAll &&
 								edited !== source &&
@@ -359,7 +359,7 @@
 										},
 									},
 									/* translators: %s: Language name. */
-									sprintf( __( 'Remove %s translation', 'lang' ), name )
+									sprintf( __( 'Remove %s translation', 'multilingual' ), name )
 								)
 						)
 					),
@@ -382,11 +382,11 @@
 		const { createErrorNotice, createSuccessNotice } = dispatch( 'core/notices' );
 		const { batch, origin } = settings.translator;
 		const id = select( EDITOR ).getCurrentPostId();
-		const hasFields = lang.getLanguages( select ).hasFields;
+		const hasFields = multilingual.getLanguages( select ).hasFields;
 		const pending = fields
 			.filter( ( field ) => 'post_name' !== field.id && field.values[ source ] && ! field.values[ locale ] )
 			.map( ( field ) => ( { field, text: field.values[ source ] } ) )
-			.concat( lang.getMissingTexts( select( BLOCKS ).getBlocks(), locale, source ) );
+			.concat( multilingual.getMissingTexts( select( BLOCKS ).getBlocks(), locale, source ) );
 		const chunks = [];
 		let error = null;
 		let done = 0;
@@ -397,8 +397,8 @@
 
 		function save( item, text ) {
 			if ( item.field ) {
-				if ( ! lang.getFieldValue( select, item.field, locale, source ) ) {
-					dispatch( EDITOR ).editPost( lang.getFieldEdits( item.field, { [ locale ]: text }, source ) );
+				if ( ! multilingual.getFieldValue( select, item.field, locale, source ) ) {
+					dispatch( EDITOR ).editPost( multilingual.getFieldEdits( item.field, { [ locale ]: text }, source ) );
 				}
 				return;
 			}
@@ -406,8 +406,8 @@
 			const attributes = select( BLOCKS ).getBlockAttributes( item.clientId );
 
 			// The original changed, or somebody has translated it.
-			if ( attributes && lang.toText( attributes[ item.key ] ) === item.text && ! lang.getStoredValue( attributes, item.key, locale ) ) {
-				dispatch( BLOCKS ).updateBlockAttributes( item.clientId, lang.translateAttributes( item.name, attributes, locale, { [ item.key ]: text } ) );
+			if ( attributes && multilingual.toText( attributes[ item.key ] ) === item.text && ! multilingual.getStoredValue( attributes, item.key, locale ) ) {
+				dispatch( BLOCKS ).updateBlockAttributes( item.clientId, multilingual.translateAttributes( item.name, attributes, locale, { [ item.key ]: text } ) );
 			}
 		}
 
@@ -417,18 +417,18 @@
 
 				try {
 					const texts = await wp.apiFetch( {
-						path: `/lang/v1/posts/${ id }/translate`,
+						path: `/multilingual/v1/posts/${ id }/translate`,
 						method: 'POST',
 						data: { locale, texts: chunk.map( ( { text } ) => text ) },
 					} );
 
-					lang.batch( () => {
+					multilingual.batch( () => {
 						// Marked before the first text, so it is never saved without the mark.
 						if ( ! done && hasFields ) {
 							dispatch( EDITOR ).editPost( {
 								meta: Object.assign(
-									{ [ lang.metaKey( locale, 'post_origin' ) ]: origin, [ lang.metaKey( locale, 'post_review' ) ]: 'pending' },
-									isNew ? { [ lang.metaKey( locale, 'post_status' ) ]: 'draft' } : {}
+									{ [ multilingual.metaKey( locale, 'post_origin' ) ]: origin, [ multilingual.metaKey( locale, 'post_review' ) ]: 'pending' },
+									isNew ? { [ multilingual.metaKey( locale, 'post_status' ) ]: 'draft' } : {}
 								),
 							} );
 						}
@@ -447,11 +447,11 @@
 		dispatch( STORE ).setIsTranslating( false );
 
 		if ( error ) {
-			createErrorNotice( error.message || __( 'The translation failed.', 'lang' ), { type: 'snackbar' } );
+			createErrorNotice( error.message || __( 'The translation failed.', 'multilingual' ), { type: 'snackbar' } );
 		} else {
 			createSuccessNotice(
 				/* translators: %d: Number of texts. */
-				sprintf( _n( '%d text translated. Review it before you publish it.', '%d texts translated. Review them before you publish them.', done, 'lang' ), done ),
+				sprintf( _n( '%d text translated. Review it before you publish it.', '%d texts translated. Review them before you publish them.', done, 'multilingual' ), done ),
 				{ type: 'snackbar' }
 			);
 		}
@@ -464,8 +464,8 @@
 		const editor = wp.data.select( BLOCKS );
 		const { removeBlock, replaceBlock, updateBlockAttributes } = wp.data.dispatch( BLOCKS );
 
-		lang.batch( () => {
-			wp.data.dispatch( EDITOR ).editPost( { meta: Object.assign( Object.fromEntries( [ 'post_status', 'post_origin', 'post_review' ].map( ( key ) => [ lang.metaKey( locale, key ), '' ] ) ), ...fields.map( ( field ) => lang.getFieldEdits( field, { [ locale ]: '' }, source ).meta ) ) } );
+		multilingual.batch( () => {
+			wp.data.dispatch( EDITOR ).editPost( { meta: Object.assign( Object.fromEntries( [ 'post_status', 'post_origin', 'post_review' ].map( ( key ) => [ multilingual.metaKey( locale, key ), '' ] ) ), ...fields.map( ( field ) => multilingual.getFieldEdits( field, { [ locale ]: '' }, source ).meta ) ) } );
 
 			editor.getClientIdsWithDescendants().forEach( ( clientId ) => {
 				const block = editor.getBlock( clientId );
@@ -475,9 +475,9 @@
 					return;
 				}
 
-				const only = lang.getOnlyLanguages( block.attributes );
+				const only = multilingual.getOnlyLanguages( block.attributes );
 
-				if ( 'lang/variants' === block.name ) {
+				if ( 'multilingual/variants' === block.name ) {
 					const others = block.innerBlocks.filter( ( variant ) => variant.attributes.locale !== locale );
 
 					if ( others.length === block.innerBlocks.length ) {
@@ -493,9 +493,9 @@
 				} else if ( 1 === only.length && locale === only[ 0 ] ) {
 					removeBlock( clientId, false );
 				} else if ( only.includes( locale ) ) {
-					updateBlockAttributes( clientId, lang.changeMode( block.name, block.attributes, source, 'only', only.filter( ( item ) => item !== locale ) ) );
-				} else if ( Object.values( ( block.attributes.metadata || {} ).bindings || {} ).some( ( binding ) => lang.SOURCE === binding.source ) ) {
-					updateBlockAttributes( clientId, lang.removeValues( block.name, block.attributes, ( item ) => item === locale ) );
+					updateBlockAttributes( clientId, multilingual.changeMode( block.name, block.attributes, source, 'only', only.filter( ( item ) => item !== locale ) ) );
+				} else if ( Object.values( ( block.attributes.metadata || {} ).bindings || {} ).some( ( binding ) => multilingual.SOURCE === binding.source ) ) {
+					updateBlockAttributes( clientId, multilingual.removeValues( block.name, block.attributes, ( item ) => item === locale ) );
 				}
 			} );
 		} );
@@ -507,7 +507,7 @@
 	function focusFirstBlock( locale ) {
 		const editor = wp.data.select( BLOCKS );
 		const { insertDefaultBlock, selectBlock } = wp.data.dispatch( BLOCKS );
-		const first = editor.getBlockOrder().find( ( clientId ) => lang.isInLanguage( editor.getBlockAttributes( clientId ), locale ) );
+		const first = editor.getBlockOrder().find( ( clientId ) => multilingual.isInLanguage( editor.getBlockAttributes( clientId ), locale ) );
 
 		if ( first ) {
 			selectBlock( first );
@@ -520,10 +520,10 @@
 	 * Title in the content: the translate button and, in a translation, its own field over the one of core.
 	 */
 	function CanvasTitle( { field } ) {
-		const { source, edited } = lang.useLanguages();
+		const { source, edited } = multilingual.useLanguages();
 		const saveField = useSaveField( field );
-		const canvas = lang.useContentDocument();
-		const wrapper = lang.useElement( () => canvas && canvas.querySelector( '.editor-visual-editor__post-title-wrapper' ), canvas );
+		const canvas = multilingual.useContentDocument();
+		const wrapper = multilingual.useElement( () => canvas && canvas.querySelector( '.editor-visual-editor__post-title-wrapper' ), canvas );
 		const isTranslation = edited !== source;
 
 		useEffect( () => {
@@ -531,10 +531,10 @@
 				return undefined;
 			}
 
-			wrapper.classList.add( 'lang-title' );
-			wrapper.classList.toggle( 'is-lang-translation', isTranslation );
+			wrapper.classList.add( 'multilingual-title' );
+			wrapper.classList.toggle( 'is-multilingual-translation', isTranslation );
 
-			return () => wrapper.classList.remove( 'lang-title', 'is-lang-translation' );
+			return () => wrapper.classList.remove( 'multilingual-title', 'is-multilingual-translation' );
 		}, [ wrapper, isTranslation ] );
 
 		if ( ! wrapper ) {
@@ -548,16 +548,16 @@
 				isTranslation &&
 					el(
 						'h1',
-						{ className: 'wp-block wp-block-post-title editor-post-title lang-title__translation' },
+						{ className: 'wp-block wp-block-post-title editor-post-title multilingual-title__translation' },
 						el( PlainText, {
-							className: 'lang-title__input',
-							lang: lang.tag( edited ),
+							className: 'multilingual-title__input',
+							lang: multilingual.tag( edited ),
 							'aria-label': sprintf(
 								/* translators: %s: Language name. */
-								__( 'Title in %s', 'lang' ),
-								lang.languageName( edited )
+								__( 'Title in %s', 'multilingual' ),
+								multilingual.languageName( edited )
 							),
-							placeholder: field.values[ source ] || __( 'Add title', 'lang' ),
+							placeholder: field.values[ source ] || __( 'Add title', 'multilingual' ),
 							value: field.values[ edited ],
 							onChange: ( value ) => saveField( { [ edited ]: value.replace( /[\r\n]+/g, ' ' ) } ),
 							onFocus: () => wp.data.dispatch( BLOCKS ).clearSelectedBlock(),
@@ -571,7 +571,7 @@
 					),
 				el(
 					'div',
-					{ className: 'wp-block lang-title__tools', contentEditable: false, suppressContentEditableWarning: true },
+					{ className: 'wp-block multilingual-title__tools', contentEditable: false, suppressContentEditableWarning: true },
 					el( TranslateButton, { field, size: 18, className: 'is-large' } )
 				)
 			),
@@ -593,9 +593,9 @@
 	 * Field in the summary panel: the translate button and, in a translation, the translated value.
 	 */
 	function SummaryField( { field, find, isTitle } ) {
-		const { source, edited } = lang.useLanguages();
+		const { source, edited } = multilingual.useLanguages();
 		const [ isOpen, setIsOpen ] = useState( false );
-		const row = lang.useElement( find );
+		const row = multilingual.useElement( find );
 		const isTranslation = edited !== source;
 
 		useEffect( () => {
@@ -603,10 +603,10 @@
 				return undefined;
 			}
 
-			row.classList.add( 'lang-summary-field' );
-			row.classList.toggle( 'is-lang-translation', isTranslation );
+			row.classList.add( 'multilingual-summary-field' );
+			row.classList.toggle( 'is-multilingual-translation', isTranslation );
 
-			return () => row.classList.remove( 'lang-summary-field', 'is-lang-translation' );
+			return () => row.classList.remove( 'multilingual-summary-field', 'is-multilingual-translation' );
 		}, [ row, isTranslation ] );
 
 		if ( ! row || ! ( field.values[ source ] || field.values[ edited ] ) ) {
@@ -624,8 +624,8 @@
 						'button',
 						{
 							type: 'button',
-							className: 'lang-summary-field__value' + ( value ? '' : ' is-missing' ) + ( isTitle ? ' is-title' : '' ),
-							lang: value ? lang.tag( edited ) : undefined,
+							className: 'multilingual-summary-field__value' + ( value ? '' : ' is-missing' ) + ( isTitle ? ' is-title' : '' ),
+							lang: value ? multilingual.tag( edited ) : undefined,
 							onClick: () => setIsOpen( true ),
 						},
 						value || field.values[ source ]
@@ -641,17 +641,17 @@
 	 * Post meta registered as translatable.
 	 */
 	function MetaField( { field } ) {
-		const { source, edited } = lang.useLanguages();
+		const { source, edited } = multilingual.useLanguages();
 		const saveField = useSaveField( field );
 
 		return el(
 			'div',
-			{ className: 'lang-meta-field' },
+			{ className: 'multilingual-meta-field' },
 			el( TextControl, {
 				__nextHasNoMarginBottom: true,
 				__next40pxDefaultSize: true,
 				label: field.label,
-				lang: lang.tag( edited ),
+				lang: multilingual.tag( edited ),
 				placeholder: edited === source ? undefined : field.values[ source ],
 				value: field.values[ edited ],
 				onChange: ( value ) => saveField( { [ edited ]: value } ),
@@ -671,7 +671,7 @@
 	 * Gives a new page the language of its parent when the parent is chosen.
 	 */
 	function useParentLanguage() {
-		const { source } = lang.useLanguages();
+		const { source } = multilingual.useLanguages();
 		const { editPost } = useDispatch( EDITOR );
 		const { createInfoNotice } = useDispatch( 'core/notices' );
 		const { parent, language } = useSelect( ( select ) => {
@@ -683,11 +683,11 @@
 		}, [] );
 
 		useEffect( () => {
-			if ( language && language !== source && lang.languages.some( ( { locale } ) => locale === language ) ) {
+			if ( language && language !== source && multilingual.languages.some( ( { locale } ) => locale === language ) ) {
 				editPost( { meta: { [ settings.metaKey ]: language } } );
 				createInfoNotice(
 					/* translators: %s: Language name. */
-					sprintf( __( 'The original language is now %s, like the parent page.', 'lang' ), lang.languageName( language ) ),
+					sprintf( __( 'The original language is now %s, like the parent page.', 'multilingual' ), multilingual.languageName( language ) ),
 					{ type: 'snackbar' }
 				);
 			}
@@ -704,7 +704,7 @@
 			field.isMeta
 				? Object.assign( field, {
 						/* translators: %s: Name of a field. */
-						title: sprintf( __( 'Translate %s', 'lang' ), field.label ),
+						title: sprintf( __( 'Translate %s', 'multilingual' ), field.label ),
 				  } )
 				: field
 		);
@@ -722,21 +722,21 @@
 			metaFields.length > 0 &&
 				el(
 					PluginDocumentSettingPanel,
-					{ name: 'lang-meta', title: __( 'Meta fields', 'lang' ) },
+					{ name: 'multilingual-meta', title: __( 'Meta fields', 'multilingual' ) },
 					metaFields.map( ( field ) => el( MetaField, { key: field.id, field } ) )
 				)
 		);
 	}
 
-	wp.plugins.registerPlugin( 'lang-fields', {
+	wp.plugins.registerPlugin( 'multilingual-fields', {
 		render() {
-			const { isActive, hasFields } = lang.useLanguages();
+			const { isActive, hasFields } = multilingual.useLanguages();
 
-			if ( ! isActive || lang.languages.length < 2 ) {
+			if ( ! isActive || multilingual.languages.length < 2 ) {
 				return null;
 			}
 
 			return hasFields ? el( Fields ) : el( LanguageSelector, { fields: noFields } );
 		},
 	} );
-} )( window.wp, window.langEditor );
+} )( window.wp, window.multilingualEditor );

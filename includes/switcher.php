@@ -3,7 +3,7 @@
  * Language switcher: links to the current page in every language, and the
  * Language Switcher block.
  *
- * @package Lang
+ * @package Multilingual
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -16,8 +16,8 @@ defined( 'ABSPATH' ) || exit;
  * @param string $locale Locale.
  * @return string
  */
-function lang_get_home_url_for_language( $locale ) {
-	return lang_get_url_for_language( home_url( '/' ), $locale );
+function multilingual_get_home_url_for_language( $locale ) {
+	return multilingual_get_url_for_language( home_url( '/' ), $locale );
 }
 
 /**
@@ -29,7 +29,7 @@ function lang_get_home_url_for_language( $locale ) {
  *
  * Classic themes can print these links themselves:
  *
- *     foreach ( lang_get_switcher_links() as $link ) {
+ *     foreach ( multilingual_get_switcher_links() as $link ) {
  *         printf( '<a href="%s" hreflang="%s">%s</a>', esc_url( $link['url'] ), esc_attr( $link['tag'] ), esc_html( $link['name'] ) );
  *     }
  *
@@ -52,7 +52,7 @@ function lang_get_home_url_for_language( $locale ) {
  *     @type bool   $current Whether it is the language of the page.
  * }
  */
-function lang_get_switcher_links( $args = array() ) {
+function multilingual_get_switcher_links( $args = array() ) {
 	$args = wp_parse_args(
 		$args,
 		array(
@@ -61,27 +61,27 @@ function lang_get_switcher_links( $args = array() ) {
 		)
 	);
 
-	$post = lang_get_queried_translatable_post();
-	$term = $post ? null : lang_get_queried_translatable_term();
+	$post = multilingual_get_queried_translatable_post();
+	$term = $post ? null : multilingual_get_queried_translatable_term();
 	$urls = array();
 
 	if ( $post ) {
-		$urls = lang_get_post_alternate_urls( $post );
+		$urls = multilingual_get_post_alternate_urls( $post );
 	} elseif ( $term ) {
-		$urls = lang_get_term_alternate_urls( $term );
+		$urls = multilingual_get_term_alternate_urls( $term );
 	} elseif ( ! is_404() && ! is_singular() ) {
 		// Another language can have fewer pages.
-		$url = is_paged() ? get_pagenum_link( 1, false ) : lang_get_current_url();
+		$url = is_paged() ? get_pagenum_link( 1, false ) : multilingual_get_current_url();
 
-		foreach ( lang_get_languages() as $locale ) {
-			$urls[ $locale ] = lang_get_url_for_language( $url, $locale );
+		foreach ( multilingual_get_languages() as $locale ) {
+			$urls[ $locale ] = multilingual_get_url_for_language( $url, $locale );
 		}
 	}
 
-	$current = lang_get_page_language();
+	$current = multilingual_get_page_language();
 	$links   = array();
 
-	foreach ( lang_get_languages() as $locale ) {
+	foreach ( multilingual_get_languages() as $locale ) {
 		$is_current = $locale === $current;
 
 		if ( $is_current && $args['hide_current'] ) {
@@ -91,17 +91,17 @@ function lang_get_switcher_links( $args = array() ) {
 		if ( isset( $urls[ $locale ] ) ) {
 			$url = $urls[ $locale ];
 		} elseif ( $is_current ) {
-			$url = lang_get_current_url();
+			$url = multilingual_get_current_url();
 		} elseif ( $args['hide_untranslated'] ) {
 			continue;
 		} else {
-			$url = lang_get_home_url_for_language( $locale );
+			$url = multilingual_get_home_url_for_language( $locale );
 		}
 
 		$links[] = array(
 			'locale'  => $locale,
-			'tag'     => lang_locale_to_tag( $locale ),
-			'name'    => lang_get_short_language_name( $locale ),
+			'tag'     => multilingual_locale_to_tag( $locale ),
+			'name'    => multilingual_get_short_language_name( $locale ),
 			'url'     => $url,
 			'current' => $is_current,
 		);
@@ -115,7 +115,7 @@ function lang_get_switcher_links( $args = array() ) {
 	 * @param array[] $links Links.
 	 * @param array   $args  Arguments.
 	 */
-	return (array) apply_filters( 'lang_switcher_links', $links, $args );
+	return (array) apply_filters( 'multilingual_switcher_links', $links, $args );
 }
 
 /**
@@ -126,11 +126,11 @@ function lang_get_switcher_links( $args = array() ) {
  * @param string $locale Locale.
  * @return string `español` for `es_ES`, or `español (España)` if the site also has `es_MX`.
  */
-function lang_get_short_language_name( $locale ) {
+function multilingual_get_short_language_name( $locale ) {
 	$code = strtok( $locale, '_' );
-	$name = lang_get_language_name( $locale );
+	$name = multilingual_get_language_name( $locale );
 
-	foreach ( lang_get_languages() as $other ) {
+	foreach ( multilingual_get_languages() as $other ) {
 		if ( $other !== $locale && strtok( $other, '_' ) === $code ) {
 			return $name;
 		}
@@ -144,27 +144,27 @@ function lang_get_short_language_name( $locale ) {
  *
  * @since n.e.x.t
  */
-function lang_register_switcher_block() {
+function multilingual_register_switcher_block() {
 	$path = 'assets/js/language-switcher.js';
 
 	wp_register_script(
-		'lang-language-switcher-editor',
-		plugins_url( $path, LANG_FILE ),
+		'multilingual-language-switcher-editor',
+		plugins_url( $path, MULTILINGUAL_FILE ),
 		array( 'wp-block-editor', 'wp-blocks', 'wp-components', 'wp-element', 'wp-hooks', 'wp-i18n', 'wp-server-side-render' ),
-		LANG_VERSION . '.' . filemtime( LANG_DIR . $path ),
+		MULTILINGUAL_VERSION . '.' . filemtime( MULTILINGUAL_DIR . $path ),
 		true
 	);
-	wp_set_script_translations( 'lang-language-switcher-editor', 'lang' );
+	wp_set_script_translations( 'multilingual-language-switcher-editor', 'multilingual' );
 
 	register_block_type(
-		LANG_DIR . 'blocks/language-switcher',
+		MULTILINGUAL_DIR . 'blocks/language-switcher',
 		array(
-			'render_callback'       => 'lang_render_switcher_block',
-			'editor_script_handles' => array( 'lang-language-switcher-editor' ),
+			'render_callback'       => 'multilingual_render_switcher_block',
+			'editor_script_handles' => array( 'multilingual-language-switcher-editor' ),
 		)
 	);
 }
-add_action( 'init', 'lang_register_switcher_block' );
+add_action( 'init', 'multilingual_register_switcher_block' );
 
 /**
  * Renders the Language Switcher block.
@@ -174,8 +174,8 @@ add_action( 'init', 'lang_register_switcher_block' );
  * @param array $attributes Block attributes.
  * @return string
  */
-function lang_render_switcher_block( $attributes ) {
-	$links = lang_get_switcher_links(
+function multilingual_render_switcher_block( $attributes ) {
+	$links = multilingual_get_switcher_links(
 		array(
 			'hide_untranslated' => ! empty( $attributes['hideUntranslated'] ),
 			'hide_current'      => isset( $attributes['showCurrent'] ) && ! $attributes['showCurrent'],
@@ -193,7 +193,7 @@ function lang_render_switcher_block( $attributes ) {
 		$label = $show_code ? strtoupper( strtok( $link['tag'], '-' ) ) : $link['name'];
 
 		$items .= sprintf(
-			'<li class="wp-block-lang-language-switcher__item%1$s"><a href="%2$s" hreflang="%3$s" lang="%3$s"%4$s%5$s>%6$s</a></li>',
+			'<li class="wp-block-multilingual-language-switcher__item%1$s"><a href="%2$s" hreflang="%3$s" lang="%3$s"%4$s%5$s>%6$s</a></li>',
 			$link['current'] ? ' is-current' : '',
 			esc_url( $link['url'] ),
 			esc_attr( $link['tag'] ),
@@ -205,7 +205,7 @@ function lang_render_switcher_block( $attributes ) {
 
 	return sprintf(
 		'<ul %1$s>%2$s</ul>',
-		get_block_wrapper_attributes( array( 'aria-label' => esc_attr__( 'Languages', 'lang' ) ) ),
+		get_block_wrapper_attributes( array( 'aria-label' => esc_attr__( 'Languages', 'multilingual' ) ) ),
 		$items
 	);
 }
@@ -218,9 +218,9 @@ function lang_render_switcher_block( $attributes ) {
  * @param string[] $blocks Block names.
  * @return string[]
  */
-function lang_navigation_listable_blocks( $blocks ) {
-	$blocks[] = 'lang/language-switcher';
+function multilingual_navigation_listable_blocks( $blocks ) {
+	$blocks[] = 'multilingual/language-switcher';
 
 	return $blocks;
 }
-add_filter( 'block_core_navigation_listable_blocks', 'lang_navigation_listable_blocks' );
+add_filter( 'block_core_navigation_listable_blocks', 'multilingual_navigation_listable_blocks' );

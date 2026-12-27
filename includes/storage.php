@@ -9,26 +9,26 @@
  * copy of the columns that listings filter and sort by.
  *
  * The table holds no original data. It is written when a post or its
- * translations are saved, and `wp lang index --rebuild` builds it again.
+ * translations are saved, and `wp multilingual index --rebuild` builds it again.
  *
- * @package Lang
+ * @package Multilingual
  */
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Version of the database changes. Bump it to run lang_install() again.
+ * Version of the database changes. Bump it to run multilingual_install() again.
  *
  * @since n.e.x.t
  */
-const LANG_DB_VERSION = '2';
+const MULTILINGUAL_DB_VERSION = '2';
 
 /**
  * Registers the table name, so `$wpdb->post_locales` follows switch_to_blog().
  *
  * @since n.e.x.t
  */
-function lang_register_table() {
+function multilingual_register_table() {
 	global $wpdb;
 
 	if ( ! in_array( 'post_locales', $wpdb->tables, true ) ) {
@@ -36,7 +36,7 @@ function lang_register_table() {
 		$wpdb->post_locales = $wpdb->get_blog_prefix() . 'post_locales';
 	}
 }
-lang_register_table();
+multilingual_register_table();
 
 /**
  * Creates the index table of the current site and schedules the indexing of existing posts.
@@ -45,7 +45,7 @@ lang_register_table();
  *
  * @return bool Whether the table exists afterwards.
  */
-function lang_install() {
+function multilingual_install() {
 	global $wpdb;
 
 	require_once ABSPATH . 'wp-admin/includes/upgrade.php';
@@ -69,12 +69,12 @@ function lang_install() {
 
 	if ( $ready ) {
 		// Posts without a stored language stay in this one if the site language changes later.
-		add_option( 'lang_fallback_language', lang_get_default_language() );
+		add_option( 'multilingual_fallback_language', multilingual_get_default_language() );
 
 		// From here on, changing the language of the site does not change the one of the content.
-		add_option( 'lang_default_language', lang_get_default_language() );
-		update_option( 'lang_db_version', LANG_DB_VERSION );
-		lang_schedule_indexing();
+		add_option( 'multilingual_default_language', multilingual_get_default_language() );
+		update_option( 'multilingual_db_version', MULTILINGUAL_DB_VERSION );
+		multilingual_schedule_indexing();
 	}
 
 	return $ready;
@@ -87,8 +87,8 @@ function lang_install() {
  *
  * @return bool
  */
-function lang_is_storage_ready() {
-	return LANG_DB_VERSION === get_option( 'lang_db_version' );
+function multilingual_is_storage_ready() {
+	return MULTILINGUAL_DB_VERSION === get_option( 'multilingual_db_version' );
 }
 
 /**
@@ -98,8 +98,8 @@ function lang_is_storage_ready() {
  *
  * @return bool
  */
-function lang_is_index_complete() {
-	return (bool) get_option( 'lang_index_complete' );
+function multilingual_is_index_complete() {
+	return (bool) get_option( 'multilingual_index_complete' );
 }
 
 /**
@@ -110,12 +110,12 @@ function lang_is_index_complete() {
  *
  * @since n.e.x.t
  */
-function lang_maybe_install() {
-	if ( ! lang_is_storage_ready() && ! wp_installing() ) {
-		lang_install();
+function multilingual_maybe_install() {
+	if ( ! multilingual_is_storage_ready() && ! wp_installing() ) {
+		multilingual_install();
 	}
 }
-add_action( 'init', 'lang_maybe_install', 1 );
+add_action( 'init', 'multilingual_maybe_install', 1 );
 
 /**
  * Creates the table again when the last query failed because it is gone.
@@ -128,10 +128,10 @@ add_action( 'init', 'lang_maybe_install', 1 );
  *
  * @return bool Whether the table was missing and exists now.
  */
-function lang_restore_missing_table() {
+function multilingual_restore_missing_table() {
 	global $wpdb;
 
-	if ( '' === $wpdb->last_error || ! lang_is_storage_ready() || false === strpos( $wpdb->last_error, $wpdb->post_locales ) ) {
+	if ( '' === $wpdb->last_error || ! multilingual_is_storage_ready() || false === strpos( $wpdb->last_error, $wpdb->post_locales ) ) {
 		return false;
 	}
 
@@ -144,9 +144,9 @@ function lang_restore_missing_table() {
 		return false;
 	}
 
-	update_option( 'lang_index_complete', 0 );
+	update_option( 'multilingual_index_complete', 0 );
 
-	return lang_install();
+	return multilingual_install();
 }
 
 /**
@@ -154,13 +154,13 @@ function lang_restore_missing_table() {
  *
  * @since n.e.x.t
  */
-function lang_activate() {
-	if ( lang_is_storage_ready() ) {
+function multilingual_activate() {
+	if ( multilingual_is_storage_ready() ) {
 		// The index was not updated while the plugin was inactive.
-		lang_delete_outdated_index_rows();
+		multilingual_delete_outdated_index_rows();
 	}
 
-	lang_install();
+	multilingual_install();
 }
 
 /**
@@ -172,10 +172,10 @@ function lang_activate() {
  *
  * @since n.e.x.t
  */
-function lang_delete_outdated_index_rows() {
+function multilingual_delete_outdated_index_rows() {
 	global $wpdb;
 
-	update_option( 'lang_index_complete', 0 );
+	update_option( 'multilingual_index_complete', 0 );
 
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Plugin table.
 	$ids = $wpdb->get_col(
@@ -191,8 +191,8 @@ function lang_delete_outdated_index_rows() {
 		$wpdb->query( "DELETE FROM {$wpdb->post_locales} WHERE post_id IN (" . implode( ', ', $chunk ) . ')' );
 	}
 
-	foreach ( lang_get_translatable_post_types() as $post_type ) {
-		lang_clear_index_cache( $post_type );
+	foreach ( multilingual_get_translatable_post_types() as $post_type ) {
+		multilingual_clear_index_cache( $post_type );
 	}
 }
 
@@ -206,13 +206,13 @@ function lang_delete_outdated_index_rows() {
  *
  * @param int|WP_Post $post Post ID or object.
  */
-function lang_index_post( $post ) {
+function multilingual_index_post( $post ) {
 	global $wpdb;
 	static $indexing = array();
 
 	$post = get_post( $post );
 
-	if ( ! $post || ! lang_is_storage_ready() || ! lang_is_translatable_post_type( $post->post_type ) ) {
+	if ( ! $post || ! multilingual_is_storage_ready() || ! multilingual_is_translatable_post_type( $post->post_type ) ) {
 		return;
 	}
 
@@ -231,13 +231,13 @@ function lang_index_post( $post ) {
 		$old[ $row['locale'] ] = $row;
 	}
 
-	lang_restore_missing_table();
+	multilingual_restore_missing_table();
 
 	if ( 'auto-draft' !== $post->post_status ) {
-		$slugs = array( lang_get_post_language( $post ) => $post->post_name );
+		$slugs = array( multilingual_get_post_language( $post ) => $post->post_name );
 
-		foreach ( lang_get_stored_translations( $post ) as $locale => $translation ) {
-			$slugs[ $locale ] = lang_prepare_translation_slug( $post, $locale, $translation );
+		foreach ( multilingual_get_stored_translations( $post ) as $locale => $translation ) {
+			$slugs[ $locale ] = multilingual_prepare_translation_slug( $post, $locale, $translation );
 		}
 
 		foreach ( $slugs as $locale => $slug ) {
@@ -245,7 +245,7 @@ function lang_index_post( $post ) {
 				'post_id'     => (string) $post->ID,
 				'locale'      => $locale,
 				'post_type'   => $post->post_type,
-				'post_status' => lang_get_translation_status( $post, $locale ),
+				'post_status' => multilingual_get_translation_status( $post, $locale ),
 				'post_date'   => $post->post_date,
 				'slug'        => $slug,
 			);
@@ -278,7 +278,7 @@ function lang_index_post( $post ) {
 	unset( $indexing[ $post->ID ] );
 
 	if ( $changed ) {
-		lang_clear_index_cache( $post->post_type );
+		multilingual_clear_index_cache( $post->post_type );
 	}
 }
 
@@ -291,20 +291,20 @@ function lang_index_post( $post ) {
  * @param WP_Post $post    Post.
  * @param bool    $update  Whether the post existed.
  */
-function lang_index_saved_post( $post_id, $post, $update ) {
-	if ( ! $update && lang_is_translatable_post_type( $post->post_type ) && '' === lang_get_stored_post_language( $post ) ) {
+function multilingual_index_saved_post( $post_id, $post, $update ) {
+	if ( ! $update && multilingual_is_translatable_post_type( $post->post_type ) && '' === multilingual_get_stored_post_language( $post ) ) {
 		// A new page is in the language of its section. It keeps it if it is moved.
 		$parent = $post->post_parent ? get_post( $post->post_parent ) : null;
-		$locale = $parent && lang_is_translatable_post_type( $parent->post_type ) ? lang_get_post_language( $parent ) : lang_get_default_language();
+		$locale = $parent && multilingual_is_translatable_post_type( $parent->post_type ) ? multilingual_get_post_language( $parent ) : multilingual_get_default_language();
 
-		if ( lang_get_fallback_language() !== $locale && lang_is_site_language( $locale ) ) {
-			update_post_meta( $post_id, LANG_LANGUAGE_META_KEY, $locale );
+		if ( multilingual_get_fallback_language() !== $locale && multilingual_is_site_language( $locale ) ) {
+			update_post_meta( $post_id, MULTILINGUAL_LANGUAGE_META_KEY, $locale );
 		}
 	}
 
-	lang_index_post( $post_id );
+	multilingual_index_post( $post_id );
 }
-add_action( 'wp_insert_post', 'lang_index_saved_post', 1, 3 );
+add_action( 'wp_insert_post', 'multilingual_index_saved_post', 1, 3 );
 
 /**
  * Indexes a post when its language or a translated field changes.
@@ -315,14 +315,14 @@ add_action( 'wp_insert_post', 'lang_index_saved_post', 1, 3 );
  * @param int       $post_id  Post ID.
  * @param string    $meta_key Meta key.
  */
-function lang_index_changed_meta( $meta_id, $post_id, $meta_key ) {
-	if ( LANG_LANGUAGE_META_KEY === $meta_key || lang_parse_field_meta_key( $meta_key ) || preg_match( '/^_lang_.+_post_(status|content)$/', $meta_key ) ) {
-		lang_index_post( $post_id );
+function multilingual_index_changed_meta( $meta_id, $post_id, $meta_key ) {
+	if ( MULTILINGUAL_LANGUAGE_META_KEY === $meta_key || multilingual_parse_field_meta_key( $meta_key ) || preg_match( '/^_multilingual_.+_post_(status|content)$/', $meta_key ) ) {
+		multilingual_index_post( $post_id );
 	}
 }
-add_action( 'added_post_meta', 'lang_index_changed_meta', 10, 3 );
-add_action( 'updated_post_meta', 'lang_index_changed_meta', 10, 3 );
-add_action( 'deleted_post_meta', 'lang_index_changed_meta', 10, 3 );
+add_action( 'added_post_meta', 'multilingual_index_changed_meta', 10, 3 );
+add_action( 'updated_post_meta', 'multilingual_index_changed_meta', 10, 3 );
+add_action( 'deleted_post_meta', 'multilingual_index_changed_meta', 10, 3 );
 
 /**
  * Removes a deleted post from the index.
@@ -332,16 +332,16 @@ add_action( 'deleted_post_meta', 'lang_index_changed_meta', 10, 3 );
  * @param int     $post_id Post ID.
  * @param WP_Post $post    Post.
  */
-function lang_unindex_post( $post_id, $post ) {
+function multilingual_unindex_post( $post_id, $post ) {
 	global $wpdb;
 
-	if ( lang_is_storage_ready() && lang_is_translatable_post_type( $post->post_type ) ) {
+	if ( multilingual_is_storage_ready() && multilingual_is_translatable_post_type( $post->post_type ) ) {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Writes to the plugin table.
 		$wpdb->delete( $wpdb->post_locales, array( 'post_id' => $post_id ), array( '%d' ) );
-		lang_clear_index_cache( $post->post_type );
+		multilingual_clear_index_cache( $post->post_type );
 	}
 }
-add_action( 'deleted_post', 'lang_unindex_post', 10, 2 );
+add_action( 'deleted_post', 'multilingual_unindex_post', 10, 2 );
 
 /**
  * Clears what is cached from the index.
@@ -350,8 +350,8 @@ add_action( 'deleted_post', 'lang_unindex_post', 10, 2 );
  *
  * @param string $post_type Post type of the posts that changed.
  */
-function lang_clear_index_cache( $post_type ) {
-	wp_cache_delete( 'lang_count_posts_' . $post_type, 'counts' );
+function multilingual_clear_index_cache( $post_type ) {
+	wp_cache_delete( 'multilingual_count_posts_' . $post_type, 'counts' );
 	wp_cache_set_posts_last_changed();
 }
 
@@ -367,7 +367,7 @@ function lang_clear_index_cache( $post_type ) {
  * @param WP_Post $post   Post that wants the slug.
  * @return bool
  */
-function lang_is_slug_taken( $slug, $locale, $post ) {
+function multilingual_is_slug_taken( $slug, $locale, $post ) {
 	global $wpdb;
 
 	$sql = $wpdb->prepare(
@@ -397,7 +397,7 @@ function lang_is_slug_taken( $slug, $locale, $post ) {
  * @param callable $is_taken Receives a slug and returns whether it is in use.
  * @return string
  */
-function lang_make_slug_unique( $slug, $is_taken ) {
+function multilingual_make_slug_unique( $slug, $is_taken ) {
 	// Renamed in WordPress 7.2.
 	$truncate = function_exists( 'wp_truncate_slug' ) ? 'wp_truncate_slug' : '_truncate_post_slug';
 	$unique   = $slug;
@@ -424,7 +424,7 @@ function lang_make_slug_unique( $slug, $is_taken ) {
  * @param array   $translation Translated fields.
  * @return string Slug, empty for a draft without one.
  */
-function lang_prepare_translation_slug( $post, $locale, $translation ) {
+function multilingual_prepare_translation_slug( $post, $locale, $translation ) {
 	$slug   = $translation['slug'];
 	$stored = $slug;
 
@@ -436,16 +436,16 @@ function lang_prepare_translation_slug( $post, $locale, $translation ) {
 	}
 
 	if ( '' !== $slug && 'trash' !== $post->post_status ) {
-		$slug = lang_make_slug_unique(
+		$slug = multilingual_make_slug_unique(
 			$slug,
 			static function ( $candidate ) use ( $locale, $post ) {
-				return lang_is_slug_taken( $candidate, $locale, $post );
+				return multilingual_is_slug_taken( $candidate, $locale, $post );
 			}
 		);
 	}
 
 	if ( $slug !== $stored ) {
-		lang_get_provider( $post )->update( $post, $locale, array( 'slug' => $slug ) );
+		multilingual_get_provider( $post )->update( $post, $locale, array( 'slug' => $slug ) );
 	}
 
 	return $slug;
@@ -463,10 +463,10 @@ function lang_prepare_translation_slug( $post, $locale, $translation ) {
  * @param int    $post_parent Post parent ID.
  * @return string
  */
-function lang_filter_unique_post_slug( $slug, $post_id, $post_status, $post_type, $post_parent ) {
+function multilingual_filter_unique_post_slug( $slug, $post_id, $post_status, $post_type, $post_parent ) {
 	global $wpdb;
 
-	if ( '' === $slug || ! lang_is_storage_ready() || ! lang_is_translatable_post_type( $post_type ) ) {
+	if ( '' === $slug || ! multilingual_is_storage_ready() || ! multilingual_is_translatable_post_type( $post_type ) ) {
 		return $slug;
 	}
 
@@ -475,13 +475,13 @@ function lang_filter_unique_post_slug( $slug, $post_id, $post_status, $post_type
 		'post_type'   => $post_type,
 		'post_parent' => (int) $post_parent,
 	);
-	$locale = $post_id ? lang_get_post_language( $post_id ) : null;
-	$locale = $locale ? $locale : lang_get_default_language();
+	$locale = $post_id ? multilingual_get_post_language( $post_id ) : null;
+	$locale = $locale ? $locale : multilingual_get_default_language();
 
-	return lang_make_slug_unique(
+	return multilingual_make_slug_unique(
 		$slug,
 		static function ( $candidate ) use ( $wpdb, $slug, $locale, $post ) {
-			if ( lang_is_slug_taken( $candidate, $locale, $post ) ) {
+			if ( multilingual_is_slug_taken( $candidate, $locale, $post ) ) {
 				return true;
 			}
 
@@ -491,7 +491,7 @@ function lang_filter_unique_post_slug( $slug, $post_id, $post_status, $post_type
 		}
 	);
 }
-add_filter( 'wp_unique_post_slug', 'lang_filter_unique_post_slug', 10, 5 );
+add_filter( 'wp_unique_post_slug', 'multilingual_filter_unique_post_slug', 10, 5 );
 
 /**
  * Finds the posts that have a slug in a language.
@@ -503,16 +503,16 @@ add_filter( 'wp_unique_post_slug', 'lang_filter_unique_post_slug', 10, 5 );
  * @param string $post_type Post type.
  * @return int[] Post IDs, published posts first.
  */
-function lang_get_posts_by_slug( $slug, $locale, $post_type ) {
+function multilingual_get_posts_by_slug( $slug, $locale, $post_type ) {
 	global $wpdb;
 
 	$slug = sanitize_title( $slug );
 
-	if ( '' === $slug || ! lang_is_storage_ready() ) {
+	if ( '' === $slug || ! multilingual_is_storage_ready() ) {
 		return array();
 	}
 
-	$key   = 'lang_slug:' . md5( wp_json_encode( array( $slug, $locale, $post_type ) ) ) . ':' . wp_cache_get_last_changed( 'posts' );
+	$key   = 'multilingual_slug:' . md5( wp_json_encode( array( $slug, $locale, $post_type ) ) ) . ':' . wp_cache_get_last_changed( 'posts' );
 	$found = wp_cache_get( $key, 'post-queries' );
 
 	if ( ! is_array( $found ) ) {
@@ -536,10 +536,10 @@ function lang_get_posts_by_slug( $slug, $locale, $post_type ) {
  * @param string $post_type Post type.
  * @return array<string, array<string, int>> Counts keyed by locale, then by status.
  */
-function lang_count_posts( $post_type ) {
+function multilingual_count_posts( $post_type ) {
 	global $wpdb;
 
-	$cache_key = 'lang_count_posts_' . $post_type;
+	$cache_key = 'multilingual_count_posts_' . $post_type;
 	$counts    = wp_cache_get( $cache_key, 'counts' );
 
 	if ( is_array( $counts ) ) {
@@ -548,7 +548,7 @@ function lang_count_posts( $post_type ) {
 
 	$counts = array();
 
-	if ( lang_is_storage_ready() ) {
+	if ( multilingual_is_storage_ready() ) {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Cached below.
 		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT locale, post_status, COUNT(*) AS num FROM %i WHERE post_type = %s GROUP BY post_status, locale', $wpdb->post_locales, $post_type ) );
 
@@ -570,15 +570,15 @@ function lang_count_posts( $post_type ) {
  * @param int $limit Maximum number of posts to index.
  * @return int|WP_Error Number of posts indexed. Fewer than $limit means there is nothing left.
  */
-function lang_index_missing_posts( $limit = 1000 ) {
+function multilingual_index_missing_posts( $limit = 1000 ) {
 	global $wpdb;
 
-	if ( ! lang_is_storage_ready() ) {
-		return new WP_Error( 'lang_storage_not_ready', __( 'The language index is not installed.', 'lang' ) );
+	if ( ! multilingual_is_storage_ready() ) {
+		return new WP_Error( 'multilingual_storage_not_ready', __( 'The language index is not installed.', 'multilingual' ) );
 	}
 
 	$limit      = max( 1, (int) $limit );
-	$post_types = lang_get_translatable_post_types();
+	$post_types = multilingual_get_translatable_post_types();
 	$ids        = array();
 
 	if ( $post_types ) {
@@ -598,10 +598,10 @@ function lang_index_missing_posts( $limit = 1000 ) {
 	$ids = array_map( 'intval', $ids );
 
 	_prime_post_caches( $ids, false, true );
-	array_map( 'lang_index_post', $ids );
+	array_map( 'multilingual_index_post', $ids );
 
 	if ( count( $ids ) < $limit ) {
-		update_option( 'lang_index_complete', 1 );
+		update_option( 'multilingual_index_complete', 1 );
 	}
 
 	return count( $ids );
@@ -612,16 +612,16 @@ function lang_index_missing_posts( $limit = 1000 ) {
  *
  * @since n.e.x.t
  */
-function lang_empty_index() {
+function multilingual_empty_index() {
 	global $wpdb;
 
-	update_option( 'lang_index_complete', 0 );
+	update_option( 'multilingual_index_complete', 0 );
 
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Plugin table.
 	$wpdb->query( $wpdb->prepare( 'DELETE FROM %i', $wpdb->post_locales ) );
 
-	foreach ( lang_get_translatable_post_types() as $post_type ) {
-		lang_clear_index_cache( $post_type );
+	foreach ( multilingual_get_translatable_post_types() as $post_type ) {
+		multilingual_clear_index_cache( $post_type );
 	}
 }
 
@@ -630,9 +630,9 @@ function lang_empty_index() {
  *
  * @since n.e.x.t
  */
-function lang_schedule_indexing() {
-	if ( ! wp_next_scheduled( 'lang_index_posts' ) ) {
-		wp_schedule_single_event( time(), 'lang_index_posts' );
+function multilingual_schedule_indexing() {
+	if ( ! wp_next_scheduled( 'multilingual_index_posts' ) ) {
+		wp_schedule_single_event( time(), 'multilingual_index_posts' );
 	}
 }
 
@@ -641,7 +641,7 @@ function lang_schedule_indexing() {
  *
  * @since n.e.x.t
  */
-function lang_run_scheduled_indexing() {
+function multilingual_run_scheduled_indexing() {
 	/**
 	 * Filters how many posts each cron run adds to the index.
 	 *
@@ -649,11 +649,11 @@ function lang_run_scheduled_indexing() {
 	 *
 	 * @param int $limit Posts per batch. Default 1000.
 	 */
-	$limit   = max( 1, (int) apply_filters( 'lang_index_batch_size', 1000 ) );
-	$indexed = lang_index_missing_posts( $limit );
+	$limit   = max( 1, (int) apply_filters( 'multilingual_index_batch_size', 1000 ) );
+	$indexed = multilingual_index_missing_posts( $limit );
 
 	if ( is_int( $indexed ) && $indexed >= $limit ) {
-		wp_schedule_single_event( time() + MINUTE_IN_SECONDS, 'lang_index_posts' );
+		wp_schedule_single_event( time() + MINUTE_IN_SECONDS, 'multilingual_index_posts' );
 	}
 }
-add_action( 'lang_index_posts', 'lang_run_scheduled_indexing' );
+add_action( 'multilingual_index_posts', 'multilingual_run_scheduled_indexing' );

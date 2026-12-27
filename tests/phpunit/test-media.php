@@ -2,10 +2,10 @@
 /**
  * Tests for the texts of attachments.
  *
- * @package Lang
+ * @package Multilingual
  */
 
-class Test_Lang_Media extends Lang_TestCase {
+class Test_Multilingual_Media extends Multilingual_TestCase {
 
 	/**
 	 * @var int
@@ -24,7 +24,7 @@ class Test_Lang_Media extends Lang_TestCase {
 			)
 		);
 		update_post_meta( $this->image, '_wp_attachment_image_alt', 'A yellow field' );
-		lang_update_attachment_translation(
+		multilingual_update_attachment_translation(
 			$this->image,
 			'es_ES',
 			array(
@@ -41,12 +41,12 @@ class Test_Lang_Media extends Lang_TestCase {
 				'caption' => 'Colza en <em>flor</em>',
 				'title'   => '',
 			),
-			lang_get_attachment_translation( $this->image, 'es_ES' )
+			multilingual_get_attachment_translation( $this->image, 'es_ES' )
 		);
-		$this->assertSame( 'A yellow field', lang_get_attachment_translation( $this->image, 'en_US' )['alt'] );
-		$this->assertNull( lang_get_attachment_translation( $this->image, 'ca' ) );
-		$this->assertWPError( lang_update_attachment_translation( $this->image, 'en_US', array( 'alt' => 'x' ) ) );
-		$this->assertWPError( lang_update_attachment_translation( $this->image, 'de_DE', array( 'alt' => 'x' ) ) );
+		$this->assertSame( 'A yellow field', multilingual_get_attachment_translation( $this->image, 'en_US' )['alt'] );
+		$this->assertNull( multilingual_get_attachment_translation( $this->image, 'ca' ) );
+		$this->assertWPError( multilingual_update_attachment_translation( $this->image, 'en_US', array( 'alt' => 'x' ) ) );
+		$this->assertWPError( multilingual_update_attachment_translation( $this->image, 'de_DE', array( 'alt' => 'x' ) ) );
 	}
 
 	public function test_display() {
@@ -54,13 +54,13 @@ class Test_Lang_Media extends Lang_TestCase {
 
 		$this->assertStringContainsString( 'alt="A yellow field"', wp_get_attachment_image( $this->image ) );
 
-		lang_switch_language( 'es_ES' );
+		multilingual_switch_language( 'es_ES' );
 		$image   = wp_get_attachment_image( $this->image );
 		$custom  = wp_get_attachment_image( $this->image, 'full', false, array( 'alt' => 'Custom' ) );
 		$content = wp_filter_content_tags( $content );
 		$caption = wp_get_attachment_caption( $this->image );
 		$title   = get_the_title( $this->image );
-		lang_restore_language();
+		multilingual_restore_language();
 
 		$this->assertStringContainsString( 'alt="Un campo &quot;amarillo&quot;"', $image );
 		$this->assertStringContainsString( 'alt="Custom"', $custom );
@@ -71,20 +71,20 @@ class Test_Lang_Media extends Lang_TestCase {
 	}
 
 	public function test_edit_fields() {
-		$fields = lang_attachment_fields_to_edit( array(), get_post( $this->image ) );
+		$fields = multilingual_attachment_fields_to_edit( array(), get_post( $this->image ) );
 
-		$this->assertSame( 'Un campo "amarillo"', $fields['lang_alt_es_ES']['value'] );
-		$this->assertArrayNotHasKey( 'lang_alt_en_US', $fields );
+		$this->assertSame( 'Un campo "amarillo"', $fields['multilingual_alt_es_ES']['value'] );
+		$this->assertArrayNotHasKey( 'multilingual_alt_en_US', $fields );
 
-		lang_attachment_fields_to_save(
+		multilingual_attachment_fields_to_save(
 			array( 'ID' => $this->image ),
 			array(
-				'lang_alt_es_ES' => '',
-				'lang_title_ca'  => 'Colza d\\\'or',
+				'multilingual_alt_es_ES' => '',
+				'multilingual_title_ca'  => 'Colza d\\\'or',
 			)
 		);
-		$this->assertSame( '', lang_get_attachment_translation( $this->image, 'es_ES' )['alt'] );
-		$this->assertSame( "Colza d'or", lang_get_attachment_translation( $this->image, 'ca' )['title'] );
+		$this->assertSame( '', multilingual_get_attachment_translation( $this->image, 'es_ES' )['alt'] );
+		$this->assertSame( "Colza d'or", multilingual_get_attachment_translation( $this->image, 'ca' )['title'] );
 	}
 
 	public function test_rest() {

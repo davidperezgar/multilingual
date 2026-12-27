@@ -2,10 +2,10 @@
 /**
  * Tests for hreflang links, sitemaps and feeds.
  *
- * @package Lang
+ * @package Multilingual
  */
 
-class Test_Lang_Seo extends Lang_TestCase {
+class Test_Multilingual_Seo extends Multilingual_TestCase {
 
 	/**
 	 * Post with a Spanish translation: `hello` and `hola`.
@@ -25,8 +25,8 @@ class Test_Lang_Seo extends Lang_TestCase {
 		parent::set_up();
 
 		update_option( 'blog_public', '1' );
-		update_option( 'lang_languages', array( 'es_ES' ) );
-		update_option( 'lang_url_strategy', 'directory' );
+		update_option( 'multilingual_languages', array( 'es_ES' ) );
+		update_option( 'multilingual_url_strategy', 'directory' );
 		$this->set_permalink_structure( '/%postname%/' );
 
 		$this->both = $this->create_translated_post();
@@ -49,7 +49,7 @@ class Test_Lang_Seo extends Lang_TestCase {
 	private function get_hreflang( $path ) {
 		$this->go_to( get_option( 'home' ) . $path );
 
-		return get_echo( 'lang_print_hreflang_links' );
+		return get_echo( 'multilingual_print_hreflang_links' );
 	}
 
 	/**
@@ -77,7 +77,7 @@ class Test_Lang_Seo extends Lang_TestCase {
 
 		$this->assertSame( '', $this->get_hreflang( '/only/' ) );
 
-		lang_set_translation_status( $this->both, 'es_ES', 'draft' );
+		multilingual_set_translation_status( $this->both, 'es_ES', 'draft' );
 		$this->assertSame( '', $this->get_hreflang( '/hello/' ) );
 	}
 
@@ -90,12 +90,12 @@ class Test_Lang_Seo extends Lang_TestCase {
 		$this->assertSame( '', $this->get_hreflang( '/es/?s=hola' ) );
 		$this->assertSame( '', $this->get_hreflang( '/es/does-not-exist/' ) );
 
-		update_option( 'lang_url_strategy', 'none' );
+		update_option( 'multilingual_url_strategy', 'none' );
 		$this->assertStringContainsString( 'hreflang="es-ES" href="http://example.org/?lang=es-ES"', $this->get_hreflang( '/' ) );
 	}
 
 	public function test_sitemap_of_each_language() {
-		$this->assertInstanceOf( 'Lang_Sitemaps_Renderer', wp_sitemaps_get_server()->renderer );
+		$this->assertInstanceOf( 'Multilingual_Sitemaps_Renderer', wp_sitemaps_get_server()->renderer );
 
 		$english = $this->get_sitemap( '/wp-sitemap-posts-post-1.xml' );
 		$this->assertSame( array( 'http://example.org/hello/', 'http://example.org/only/' ), array_keys( $english ) );
@@ -119,7 +119,7 @@ class Test_Lang_Seo extends Lang_TestCase {
 	}
 
 	public function test_sitemaps_with_a_parameter() {
-		update_option( 'lang_url_strategy', 'none' );
+		update_option( 'multilingual_url_strategy', 'none' );
 
 		$this->assertSame( array( 'http://example.org/hola/?lang=es-ES' ), array_keys( $this->get_sitemap( '/wp-sitemap-posts-post-1.xml?lang=es-ES' ) ) );
 

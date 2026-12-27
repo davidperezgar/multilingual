@@ -1,8 +1,8 @@
 <?php
 /**
- * WP-CLI: `wp lang language`.
+ * WP-CLI: `wp multilingual language`.
  *
- * @package Lang
+ * @package Multilingual
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -15,10 +15,10 @@ defined( 'ABSPATH' ) || exit;
  *
  * ## EXAMPLES
  *
- *     $ wp lang language add es_ES ca
+ *     $ wp multilingual language add es_ES ca
  *     Success: Added 2 languages.
  *
- *     $ wp lang language list
+ *     $ wp multilingual language list
  *     +--------+--------------------------+---------+-------+
  *     | locale | name                     | default | posts |
  *     +--------+--------------------------+---------+-------+
@@ -27,7 +27,7 @@ defined( 'ABSPATH' ) || exit;
  *     | ca     | Català                   | no      | 0     |
  *     +--------+--------------------------+---------+-------+
  */
-class Lang_CLI_Language_Command {
+class Multilingual_CLI_Language_Command {
 
 	/**
 	 * Lists the content languages, the default first.
@@ -59,11 +59,11 @@ class Lang_CLI_Language_Command {
 	 * @param array $assoc_args Associative arguments.
 	 */
 	public function list_( $args, $assoc_args ) {
-		$default = lang_get_default_language();
+		$default = multilingual_get_default_language();
 		$counts  = array();
 
-		foreach ( lang_get_translatable_post_types() as $post_type ) {
-			foreach ( lang_count_posts( $post_type ) as $locale => $statuses ) {
+		foreach ( multilingual_get_translatable_post_types() as $post_type ) {
+			foreach ( multilingual_count_posts( $post_type ) as $locale => $statuses ) {
 				unset( $statuses['trash'], $statuses['auto-draft'] );
 
 				$counts[ $locale ] = ( isset( $counts[ $locale ] ) ? $counts[ $locale ] : 0 ) + array_sum( $statuses );
@@ -72,10 +72,10 @@ class Lang_CLI_Language_Command {
 
 		$items = array();
 
-		foreach ( lang_get_languages() as $locale ) {
+		foreach ( multilingual_get_languages() as $locale ) {
 			$items[] = array(
 				'locale'  => $locale,
-				'name'    => lang_get_language_name( $locale ),
+				'name'    => multilingual_get_language_name( $locale ),
 				'default' => $locale === $default ? 'yes' : 'no',
 				'posts'   => isset( $counts[ $locale ] ) ? $counts[ $locale ] : 0,
 			);
@@ -100,15 +100,15 @@ class Lang_CLI_Language_Command {
 	 * @param array $args Positional arguments.
 	 */
 	public function add( $args ) {
-		$languages = (array) get_option( 'lang_languages', array() );
+		$languages = (array) get_option( 'multilingual_languages', array() );
 		$added     = 0;
 
 		foreach ( $args as $locale ) {
-			if ( ! lang_is_valid_locale( $locale ) ) {
+			if ( ! multilingual_is_valid_locale( $locale ) ) {
 				WP_CLI::error( sprintf( '"%s" is not a WordPress locale.', $locale ) );
 			}
 
-			if ( lang_is_site_language( $locale ) ) {
+			if ( multilingual_is_site_language( $locale ) ) {
 				WP_CLI::warning( sprintf( '%s is already a content language.', $locale ) );
 				continue;
 			}
@@ -121,7 +121,7 @@ class Lang_CLI_Language_Command {
 			}
 		}
 
-		update_option( 'lang_languages', array_values( array_unique( $languages ) ) );
+		update_option( 'multilingual_languages', array_values( array_unique( $languages ) ) );
 
 		WP_CLI::success( sprintf( 'Added %d %s.', $added, 1 === $added ? 'language' : 'languages' ) );
 	}
@@ -139,15 +139,15 @@ class Lang_CLI_Language_Command {
 	 * @param array $args Positional arguments.
 	 */
 	public function remove( $args ) {
-		if ( in_array( lang_get_default_language(), $args, true ) ) {
-			WP_CLI::error( sprintf( '%s is the default language. Set other one with `wp lang language set-default`.', lang_get_default_language() ) );
+		if ( in_array( multilingual_get_default_language(), $args, true ) ) {
+			WP_CLI::error( sprintf( '%s is the default language. Set other one with `wp multilingual language set-default`.', multilingual_get_default_language() ) );
 		}
 
-		$languages = (array) get_option( 'lang_languages', array() );
+		$languages = (array) get_option( 'multilingual_languages', array() );
 		$remaining = array_values( array_diff( $languages, $args ) );
 		$removed   = count( $languages ) - count( $remaining );
 
-		update_option( 'lang_languages', $remaining );
+		update_option( 'multilingual_languages', $remaining );
 
 		WP_CLI::success( sprintf( 'Removed %d %s.', $removed, 1 === $removed ? 'language' : 'languages' ) );
 	}
@@ -167,11 +167,11 @@ class Lang_CLI_Language_Command {
 	 * @param array $args Positional arguments.
 	 */
 	public function set_default( $args ) {
-		if ( ! lang_is_site_language( $args[0] ) ) {
+		if ( ! multilingual_is_site_language( $args[0] ) ) {
 			WP_CLI::error( sprintf( '%s is not a language of the site. Add it first.', $args[0] ) );
 		}
 
-		update_option( 'lang_default_language', $args[0] );
+		update_option( 'multilingual_default_language', $args[0] );
 
 		WP_CLI::success( sprintf( 'The default language is %s.', $args[0] ) );
 	}

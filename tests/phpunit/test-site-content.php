@@ -2,10 +2,10 @@
 /**
  * Tests for templates, patterns, navigation and menus.
  *
- * @package Lang
+ * @package Multilingual
  */
 
-class Test_Lang_Site_Content extends Lang_TestCase {
+class Test_Multilingual_Site_Content extends Multilingual_TestCase {
 
 	public function tear_down() {
 		$_POST = array();
@@ -21,9 +21,9 @@ class Test_Lang_Site_Content extends Lang_TestCase {
 	 * @return string
 	 */
 	private function render_in( $content, $locale ) {
-		lang_switch_language( $locale );
+		multilingual_switch_language( $locale );
 		$html = do_blocks( $content );
-		lang_restore_language();
+		multilingual_restore_language();
 
 		return $html;
 	}
@@ -32,7 +32,7 @@ class Test_Lang_Site_Content extends Lang_TestCase {
 		$pattern = self::factory()->post->create(
 			array(
 				'post_type'    => 'wp_block',
-				'post_content' => '<!-- wp:paragraph {"metadata":{"bindings":{"content":{"source":"lang/translations","args":{"values":{"es_ES":"Hola"}}}}}} --><p>Hello</p><!-- /wp:paragraph --><!-- wp:paragraph {"metadata":{"languages":["ca"]}} --><p>Bon dia</p><!-- /wp:paragraph -->',
+				'post_content' => '<!-- wp:paragraph {"metadata":{"bindings":{"content":{"source":"multilingual/translations","args":{"values":{"es_ES":"Hola"}}}}}} --><p>Hello</p><!-- /wp:paragraph --><!-- wp:paragraph {"metadata":{"languages":["ca"]}} --><p>Bon dia</p><!-- /wp:paragraph -->',
 			)
 		);
 		$content = '<!-- wp:block {"ref":' . $pattern . '} /-->';
@@ -43,7 +43,7 @@ class Test_Lang_Site_Content extends Lang_TestCase {
 	}
 
 	public function test_labels_of_dynamic_blocks() {
-		$content = '<!-- wp:search {"label":"Search","buttonText":"Go","metadata":{"bindings":{"label":{"source":"lang/translations","args":{"values":{"es_ES":"Buscar","ca":""}}}}}} /-->';
+		$content = '<!-- wp:search {"label":"Search","buttonText":"Go","metadata":{"bindings":{"label":{"source":"multilingual/translations","args":{"values":{"es_ES":"Buscar","ca":""}}}}}} /-->';
 
 		$this->assertStringContainsString( '>Buscar</label>', $this->render_in( $content, 'es_ES' ) );
 		$this->assertStringContainsString( '>Go</button>', $this->render_in( $content, 'es_ES' ) );
@@ -53,17 +53,17 @@ class Test_Lang_Site_Content extends Lang_TestCase {
 	public function test_navigation_links() {
 		$post_id = $this->create_translated_post( array( 'post_type' => 'page' ) );
 		$term_id = self::factory()->category->create( array( 'name' => 'News' ) );
-		lang_update_term_translation( $term_id, 'es_ES', array( 'name' => 'Noticias' ) );
+		multilingual_update_term_translation( $term_id, 'es_ES', array( 'name' => 'Noticias' ) );
 
 		$content = '<!-- wp:navigation -->'
 			. '<!-- wp:navigation-link {"label":"Hello","type":"page","id":' . $post_id . ',"url":"http://example.org/old/#team","kind":"post-type"} /-->'
 			. '<!-- wp:navigation-link {"label":"My label","type":"page","id":' . $post_id . ',"url":"http://example.org/old/","kind":"post-type"} /-->'
 			. '<!-- wp:navigation-link {"label":"News","type":"category","id":' . $term_id . ',"url":"http://example.org/old/","kind":"taxonomy"} /-->'
-			. '<!-- wp:navigation-link {"label":"Out","url":"https://example.net/en","kind":"custom","metadata":{"bindings":{"url":{"source":"lang/translations","args":{"values":{"es_ES":"https://example.net/es"}}}}}} /-->'
+			. '<!-- wp:navigation-link {"label":"Out","url":"https://example.net/en","kind":"custom","metadata":{"bindings":{"url":{"source":"multilingual/translations","args":{"values":{"es_ES":"https://example.net/es"}}}}}} /-->'
 			. '<!-- /wp:navigation -->';
 		$html    = $this->render_in( $content, 'es_ES' );
 
-		$this->assertStringContainsString( esc_url( lang_get_post_permalink( get_post( $post_id ), 'es_ES' ) . '#team' ), $html );
+		$this->assertStringContainsString( esc_url( multilingual_get_post_permalink( get_post( $post_id ), 'es_ES' ) . '#team' ), $html );
 		$this->assertStringContainsString( '>Hola</span>', $html );
 		$this->assertStringContainsString( '>My label</span>', $html );
 		$this->assertStringContainsString( '>Noticias</span>', $html );
@@ -75,7 +75,7 @@ class Test_Lang_Site_Content extends Lang_TestCase {
 		$this->create_translated_post( array( 'post_type' => 'page' ) );
 
 		$this->assertStringContainsString( '>Hola</a>', $this->render_in( '<!-- wp:page-list /-->', 'es_ES' ) );
-		$this->assertFalse( has_filter( 'get_pages', 'lang_translate_page_titles' ) );
+		$this->assertFalse( has_filter( 'get_pages', 'multilingual_translate_page_titles' ) );
 	}
 
 	public function test_classic_menu() {
@@ -103,23 +103,23 @@ class Test_Lang_Site_Content extends Lang_TestCase {
 
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		$_POST = array(
-			'update-nav-menu-nonce' => wp_create_nonce( 'update-nav_menu' ),
-			'lang-menu-item-title'  => array( $custom => array( 'es_ES' => 'Tienda' ) ),
+			'update-nav-menu-nonce'        => wp_create_nonce( 'update-nav_menu' ),
+			'multilingual-menu-item-title' => array( $custom => array( 'es_ES' => 'Tienda' ) ),
 		);
-		lang_save_nav_menu_item_fields( $menu_id, $custom );
-		lang_save_nav_menu_item_fields( $menu_id, $page );
+		multilingual_save_nav_menu_item_fields( $menu_id, $custom );
+		multilingual_save_nav_menu_item_fields( $menu_id, $page );
 
-		lang_switch_language( 'es_ES' );
+		multilingual_switch_language( 'es_ES' );
 		$html = wp_nav_menu(
 			array(
 				'menu' => $menu_id,
 				'echo' => false,
 			)
 		);
-		lang_restore_language();
+		multilingual_restore_language();
 
 		$this->assertStringContainsString( '>Hola</a>', $html );
 		$this->assertStringContainsString( '>Tienda</a>', $html );
-		$this->assertStringContainsString( esc_url( lang_get_post_permalink( get_post( $post_id ), 'es_ES' ) ), $html );
+		$this->assertStringContainsString( esc_url( multilingual_get_post_permalink( get_post( $post_id ), 'es_ES' ) ), $html );
 	}
 }

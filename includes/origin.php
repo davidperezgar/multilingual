@@ -2,15 +2,15 @@
 /**
  * Origin and review of each translation.
  *
- * - `_lang_{locale}_post_origin`: `ai` or `service` when a machine wrote the
+ * - `_multilingual_{locale}_post_origin`: `ai` or `service` when a machine wrote the
  *   text. Without it, a person did.
- * - `_lang_{locale}_post_review`: `pending` until a person reviews the text of
+ * - `_multilingual_{locale}_post_review`: `pending` until a person reviews the text of
  *   a machine.
  *
  * They do not depend on the status: a translation can be public before it is
  * reviewed. Both are only for who can edit the post.
  *
- * @package Lang
+ * @package Multilingual
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -22,11 +22,11 @@ defined( 'ABSPATH' ) || exit;
  *
  * @return array<string, string> Labels keyed by origin.
  */
-function lang_get_translation_origins() {
+function multilingual_get_translation_origins() {
 	return array(
-		'human'   => __( 'A person', 'lang' ),
-		'ai'      => __( 'AI', 'lang' ),
-		'service' => __( 'A translation service', 'lang' ),
+		'human'   => __( 'A person', 'multilingual' ),
+		'ai'      => __( 'AI', 'multilingual' ),
+		'service' => __( 'A translation service', 'multilingual' ),
 	);
 }
 
@@ -38,7 +38,7 @@ function lang_get_translation_origins() {
  * @param mixed $value Origin.
  * @return string `ai`, `service`, or an empty string for a person.
  */
-function lang_sanitize_translation_origin( $value ) {
+function multilingual_sanitize_translation_origin( $value ) {
 	return in_array( $value, array( 'ai', 'service' ), true ) ? $value : '';
 }
 
@@ -50,7 +50,7 @@ function lang_sanitize_translation_origin( $value ) {
  * @param mixed $value Review.
  * @return string `pending`, or an empty string.
  */
-function lang_sanitize_translation_review( $value ) {
+function multilingual_sanitize_translation_review( $value ) {
 	return 'pending' === $value ? 'pending' : '';
 }
 
@@ -63,9 +63,9 @@ function lang_sanitize_translation_review( $value ) {
  * @param string      $locale Language of the translation.
  * @return string `human`, `ai` or `service`.
  */
-function lang_get_translation_origin( $post, $locale ) {
+function multilingual_get_translation_origin( $post, $locale ) {
 	$post   = get_post( $post );
-	$origin = $post ? lang_sanitize_translation_origin( get_post_meta( $post->ID, lang_get_meta_key( 'post_origin', $locale ), true ) ) : '';
+	$origin = $post ? multilingual_sanitize_translation_origin( get_post_meta( $post->ID, multilingual_get_meta_key( 'post_origin', $locale ), true ) ) : '';
 
 	return $origin ? $origin : 'human';
 }
@@ -79,10 +79,10 @@ function lang_get_translation_origin( $post, $locale ) {
  * @param string      $locale Language of the translation.
  * @return bool
  */
-function lang_is_translation_reviewed( $post, $locale ) {
+function multilingual_is_translation_reviewed( $post, $locale ) {
 	$post = get_post( $post );
 
-	return ! $post || lang_get_post_language( $post ) === $locale || 'pending' !== get_post_meta( $post->ID, lang_get_meta_key( 'post_review', $locale ), true );
+	return ! $post || multilingual_get_post_language( $post ) === $locale || 'pending' !== get_post_meta( $post->ID, multilingual_get_meta_key( 'post_review', $locale ), true );
 }
 
 /**
@@ -96,22 +96,22 @@ function lang_is_translation_reviewed( $post, $locale ) {
  * @param bool|null   $reviewed Whether it is reviewed. By default, only the text of a person is.
  * @return true|WP_Error
  */
-function lang_set_translation_origin( $post, $locale, $origin, $reviewed = null ) {
+function multilingual_set_translation_origin( $post, $locale, $origin, $reviewed = null ) {
 	$post  = get_post( $post );
-	$check = lang_check_post_and_locale( $post, $locale );
+	$check = multilingual_check_post_and_locale( $post, $locale );
 
 	if ( is_wp_error( $check ) ) {
 		return $check;
 	}
 
-	if ( null !== $origin && ! array_key_exists( $origin, lang_get_translation_origins() ) ) {
-		return new WP_Error( 'lang_invalid_origin', __( 'The origin of a translation is "human", "ai" or "service".', 'lang' ), array( 'status' => 400 ) );
+	if ( null !== $origin && ! array_key_exists( $origin, multilingual_get_translation_origins() ) ) {
+		return new WP_Error( 'multilingual_invalid_origin', __( 'The origin of a translation is "human", "ai" or "service".', 'multilingual' ), array( 'status' => 400 ) );
 	}
 
 	$values = array();
 
 	if ( null !== $origin ) {
-		$values['post_origin'] = lang_sanitize_translation_origin( $origin );
+		$values['post_origin'] = multilingual_sanitize_translation_origin( $origin );
 		$reviewed              = null === $reviewed ? 'human' === $origin : $reviewed;
 	}
 
@@ -121,9 +121,9 @@ function lang_set_translation_origin( $post, $locale, $origin, $reviewed = null 
 
 	foreach ( $values as $key => $value ) {
 		if ( '' === $value ) {
-			delete_post_meta( $post->ID, lang_get_meta_key( $key, $locale ) );
+			delete_post_meta( $post->ID, multilingual_get_meta_key( $key, $locale ) );
 		} else {
-			update_post_meta( $post->ID, lang_get_meta_key( $key, $locale ), $value );
+			update_post_meta( $post->ID, multilingual_get_meta_key( $key, $locale ), $value );
 		}
 	}
 
@@ -139,10 +139,10 @@ function lang_set_translation_origin( $post, $locale, $origin, $reviewed = null 
  * @param WP_Post $post Post.
  * @return array
  */
-function lang_draft_machine_translation( $data, $post ) {
+function multilingual_draft_machine_translation( $data, $post ) {
 	$is_machine = isset( $data['origin'] ) && 'human' !== $data['origin'] && empty( $data['reviewed'] );
 
-	if ( ! $is_machine || isset( $data['status'] ) || ! lang_get_provider( $post )->supports( 'status' ) ) {
+	if ( ! $is_machine || isset( $data['status'] ) || ! multilingual_get_provider( $post )->supports( 'status' ) ) {
 		return $data;
 	}
 
@@ -155,7 +155,7 @@ function lang_draft_machine_translation( $data, $post ) {
 	 * @param WP_Post $post     Post.
 	 * @param array   $data     Fields of the translation.
 	 */
-	if ( apply_filters( 'lang_machine_translation_is_draft', true, $post, $data ) ) {
+	if ( apply_filters( 'multilingual_machine_translation_is_draft', true, $post, $data ) ) {
 		$data['status'] = 'draft';
 	}
 
@@ -163,7 +163,7 @@ function lang_draft_machine_translation( $data, $post ) {
 }
 
 /**
- * Adds the condition of the `lang_review` query var: posts with translations that nobody has reviewed.
+ * Adds the condition of the `multilingual_review` query var: posts with translations that nobody has reviewed.
  *
  * @since n.e.x.t
  *
@@ -171,20 +171,20 @@ function lang_draft_machine_translation( $data, $post ) {
  * @param WP_Query $query Query.
  * @return string
  */
-function lang_posts_where_review( $where, $query ) {
+function multilingual_posts_where_review( $where, $query ) {
 	global $wpdb;
 
-	if ( ! $query->get( 'lang_review' ) ) {
+	if ( ! $query->get( 'multilingual_review' ) ) {
 		return $where;
 	}
 
-	$locales = lang_parse_query_languages( $query->get( 'lang' ) );
+	$locales = multilingual_parse_query_languages( $query->get( 'lang' ) );
 	$keys    = array();
 
-	foreach ( $locales ? $locales : lang_get_languages() as $locale ) {
-		$keys[] = $wpdb->prepare( '%s', lang_get_meta_key( 'post_review', $locale ) );
+	foreach ( $locales ? $locales : multilingual_get_languages() as $locale ) {
+		$keys[] = $wpdb->prepare( '%s', multilingual_get_meta_key( 'post_review', $locale ) );
 	}
 
-	return $where . " AND {$wpdb->posts}.ID IN ( SELECT lang_review.post_id FROM {$wpdb->postmeta} lang_review WHERE lang_review.meta_key IN ( " . implode( ', ', $keys ) . " ) AND lang_review.meta_value = 'pending' )";
+	return $where . " AND {$wpdb->posts}.ID IN ( SELECT multilingual_review.post_id FROM {$wpdb->postmeta} multilingual_review WHERE multilingual_review.meta_key IN ( " . implode( ', ', $keys ) . " ) AND multilingual_review.meta_value = 'pending' )";
 }
-add_filter( 'posts_where', 'lang_posts_where_review', 10, 2 );
+add_filter( 'posts_where', 'multilingual_posts_where_review', 10, 2 );

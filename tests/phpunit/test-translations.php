@@ -2,10 +2,10 @@
 /**
  * Tests for the translations API, translated meta and block variants.
  *
- * @package Lang
+ * @package Multilingual
  */
 
-class Test_Lang_Translations extends Lang_TestCase {
+class Test_Multilingual_Translations extends Multilingual_TestCase {
 
 	const SOURCE = "<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Title</h2>\n<!-- /wp:heading -->\n\n<!-- wp:image {\"id\":7} -->\n<figure class=\"wp-block-image\"><img src=\"a.jpg\"></figure>\n<!-- /wp:image -->\n\n<!-- wp:group -->\n<div class=\"wp-block-group\"><!-- wp:paragraph -->\n<p>One</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>Two</p>\n<!-- /wp:paragraph --></div>\n<!-- /wp:group -->";
 
@@ -21,21 +21,21 @@ class Test_Lang_Translations extends Lang_TestCase {
 				'excerpt' => 'Resumen',
 				'slug'    => 'hola',
 			),
-			lang_get_post_translation( $post_id, 'es_ES' )
+			multilingual_get_post_translation( $post_id, 'es_ES' )
 		);
-		$this->assertNull( lang_get_post_translation( $post_id, 'ca' ) );
+		$this->assertNull( multilingual_get_post_translation( $post_id, 'ca' ) );
 	}
 
 	public function test_errors() {
 		$post_id = $this->create_translated_post();
 
-		$this->assertSame( 'lang_translation_exists', lang_create_translation( $post_id, 'es_ES' )->get_error_code() );
-		$this->assertSame( 'lang_translation_exists', lang_create_translation( $post_id, 'en_US' )->get_error_code() );
-		$this->assertSame( 'lang_translation_exists', lang_set_post_language( $post_id, 'es_ES' )->get_error_code() );
-		$this->assertSame( 'lang_invalid_language', lang_create_translation( $post_id, 'fr_FR' )->get_error_code() );
-		$this->assertSame( 'lang_invalid_post', lang_create_translation( 0, 'es_ES' )->get_error_code() );
-		$this->assertSame( 'lang_not_translatable', lang_create_translation( self::factory()->attachment->create(), 'es_ES' )->get_error_code() );
-		$this->assertSame( 'lang_source_language', lang_update_translation( $post_id, 'en_US', array( 'title' => 'x' ) )->get_error_code() );
+		$this->assertSame( 'multilingual_translation_exists', multilingual_create_translation( $post_id, 'es_ES' )->get_error_code() );
+		$this->assertSame( 'multilingual_translation_exists', multilingual_create_translation( $post_id, 'en_US' )->get_error_code() );
+		$this->assertSame( 'multilingual_translation_exists', multilingual_set_post_language( $post_id, 'es_ES' )->get_error_code() );
+		$this->assertSame( 'multilingual_invalid_language', multilingual_create_translation( $post_id, 'fr_FR' )->get_error_code() );
+		$this->assertSame( 'multilingual_invalid_post', multilingual_create_translation( 0, 'es_ES' )->get_error_code() );
+		$this->assertSame( 'multilingual_not_translatable', multilingual_create_translation( self::factory()->attachment->create(), 'es_ES' )->get_error_code() );
+		$this->assertSame( 'multilingual_source_language', multilingual_update_translation( $post_id, 'en_US', array( 'title' => 'x' ) )->get_error_code() );
 	}
 
 	public function test_backslashes_and_quotes_survive() {
@@ -48,8 +48,8 @@ class Test_Lang_Translations extends Lang_TestCase {
 			)
 		);
 
-		$this->assertSame( $title, lang_get_post_translation( $post_id, 'es_ES' )['title'] );
-		$this->assertStringContainsString( 'Uno \\ dos', lang_get_post_content( $post_id, 'es_ES' ) );
+		$this->assertSame( $title, multilingual_get_post_translation( $post_id, 'es_ES' )['title'] );
+		$this->assertStringContainsString( 'Uno \\ dos', multilingual_get_post_content( $post_id, 'es_ES' ) );
 	}
 
 	public function test_titles_are_sanitized_like_core() {
@@ -57,7 +57,7 @@ class Test_Lang_Translations extends Lang_TestCase {
 		$post_id = $this->create_translated_post( array(), array( 'title' => 'Hola <script>x</script>' ) );
 		kses_remove_filters();
 
-		$this->assertStringNotContainsString( '<script>', lang_get_post_translation( $post_id, 'es_ES' )['title'] );
+		$this->assertStringNotContainsString( '<script>', multilingual_get_post_translation( $post_id, 'es_ES' )['title'] );
 	}
 
 	public function test_only_translatable_meta_is_translated() {
@@ -71,16 +71,16 @@ class Test_Lang_Translations extends Lang_TestCase {
 				'translatable' => true,
 			)
 		);
-		lang_register_translation_meta();
+		multilingual_register_translation_meta();
 
 		$post_id = $this->create_translated_post();
 		update_post_meta( $post_id, 'subtitle', 'World' );
 		update_post_meta( $post_id, 'price', '10' );
-		update_post_meta( $post_id, lang_get_meta_key( 'subtitle', 'es_ES' ), 'Mundo' );
+		update_post_meta( $post_id, multilingual_get_meta_key( 'subtitle', 'es_ES' ), 'Mundo' );
 
 		$this->assertSame( 'World', get_post_meta( $post_id, 'subtitle', true ) );
 
-		lang_switch_language( 'es_ES' );
+		multilingual_switch_language( 'es_ES' );
 		$this->assertSame( 'Mundo', get_post_meta( $post_id, 'subtitle', true ) );
 		$this->assertSame( '10', get_post_meta( $post_id, 'price', true ), 'Shared by every language.' );
 
@@ -88,13 +88,13 @@ class Test_Lang_Translations extends Lang_TestCase {
 		update_post_meta( $post_id, 'subtitle', get_post_meta( $post_id, 'subtitle', true ) );
 		$this->assertTrue( update_post_meta( $post_id, 'subtitle', 'El \"mundo\"' ) );
 		$this->assertSame( 'El "mundo"', get_post_meta( $post_id, 'subtitle', true ) );
-		lang_restore_language();
+		multilingual_restore_language();
 		$this->assertSame( 'World', get_post_meta( $post_id, 'subtitle', true ) );
 
-		lang_switch_language( 'ca' );
+		multilingual_switch_language( 'ca' );
 		$this->assertSame( 'World', get_post_meta( $post_id, 'subtitle', true ), 'Falls back to the source.' );
 		$this->assertNotFalse( update_post_meta( $post_id, 'subtitle', 'Earth' ), 'The post is not in Catalan.' );
-		lang_restore_language();
+		multilingual_restore_language();
 		$this->assertSame( 'Earth', get_post_meta( $post_id, 'subtitle', true ) );
 	}
 
@@ -108,23 +108,23 @@ class Test_Lang_Translations extends Lang_TestCase {
 				'auth_callback' => '__return_false',
 			)
 		);
-		lang_register_translation_meta();
+		multilingual_register_translation_meta();
 
 		$post_id = self::factory()->post->create();
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 
-		$this->assertFalse( current_user_can( 'edit_post_meta', $post_id, lang_get_meta_key( 'locked', 'es_ES' ) ) );
-		$this->assertTrue( current_user_can( 'edit_post_meta', $post_id, lang_get_meta_key( 'post_title', 'es_ES' ) ) );
+		$this->assertFalse( current_user_can( 'edit_post_meta', $post_id, multilingual_get_meta_key( 'locked', 'es_ES' ) ) );
+		$this->assertTrue( current_user_can( 'edit_post_meta', $post_id, multilingual_get_meta_key( 'post_title', 'es_ES' ) ) );
 	}
 
 	public function test_translated_text_goes_to_the_bindings() {
 		$translated = str_replace( array( 'Title', 'Two' ), array( 'Título', 'Dos' ), self::SOURCE );
-		$merged     = lang_merge_content( self::SOURCE, $translated, 'en_US', 'es_ES' );
+		$merged     = multilingual_merge_content( self::SOURCE, $translated, 'en_US', 'es_ES' );
 
-		$this->assertFalse( lang_has_variants( $merged ) );
-		$this->assertSame( 2, substr_count( $merged, '"lang/translations"' ) );
+		$this->assertFalse( multilingual_has_variants( $merged ) );
+		$this->assertSame( 2, substr_count( $merged, '"multilingual/translations"' ) );
 		$this->assertStringContainsString( '<p>Two</p>', $merged, 'The markup is in the source language.' );
-		$this->assertSame( array( 'es_ES' ), lang_get_content_languages( $merged ) );
+		$this->assertSame( array( 'es_ES' ), multilingual_get_content_languages( $merged ) );
 
 		$this->assert_languages(
 			$merged,
@@ -137,29 +137,29 @@ class Test_Lang_Translations extends Lang_TestCase {
 
 		// A second language, and the first one again.
 		$catalan = str_replace( 'One', 'Un', self::SOURCE );
-		$merged  = lang_merge_content( $merged, $catalan, 'en_US', 'ca' );
-		$again   = lang_merge_content( $merged, str_replace( 'Dos', 'Two', $translated ), 'en_US', 'es_ES' );
+		$merged  = multilingual_merge_content( $merged, $catalan, 'en_US', 'ca' );
+		$again   = multilingual_merge_content( $merged, str_replace( 'Dos', 'Two', $translated ), 'en_US', 'es_ES' );
 
-		$this->assertSame( 3, substr_count( $merged, '"lang/translations"' ) );
-		$this->assertSame( 2, substr_count( $again, '"lang/translations"' ), 'A text equal to the source is shared again.' );
+		$this->assertSame( 3, substr_count( $merged, '"multilingual/translations"' ) );
+		$this->assertSame( 2, substr_count( $again, '"multilingual/translations"' ), 'A text equal to the source is shared again.' );
 		$this->assertStringNotContainsString( 'Dos', $again );
 	}
 
 	public function test_items_of_a_list_are_translated_one_by_one() {
 		$list    = "<!-- wp:list -->\n<ul><!-- wp:list-item -->\n<li>A<!-- wp:list -->\n<ul><!-- wp:list-item -->\n<li>B</li>\n<!-- /wp:list-item --></ul>\n<!-- /wp:list --></li>\n<!-- /wp:list-item --></ul>\n<!-- /wp:list -->";
 		$spanish = str_replace( array( '>A', '>B' ), array( '>Uno', '>Dos' ), $list );
-		$merged  = lang_merge_content( $list, $spanish, 'en_US', 'es_ES' );
+		$merged  = multilingual_merge_content( $list, $spanish, 'en_US', 'es_ES' );
 
 		$this->assertSame( 2, substr_count( $merged, '<!-- wp:list -->' ) );
-		$this->assertSame( 2, substr_count( $merged, '"lang/translations"' ) );
+		$this->assertSame( 2, substr_count( $merged, '"multilingual/translations"' ) );
 		$this->assert_languages( $merged, array( 'es_ES' => $spanish ) );
 
 		// WordPress before 7.1 does not bind the items: the whole list has variants.
 		add_filter( 'block_bindings_supported_attributes_core/list-item', '__return_empty_array' );
-		$merged = lang_merge_content( $list, $spanish, 'en_US', 'es_ES' );
+		$merged = multilingual_merge_content( $list, $spanish, 'en_US', 'es_ES' );
 		remove_filter( 'block_bindings_supported_attributes_core/list-item', '__return_empty_array' );
 
-		$this->assertStringStartsWith( '<!-- wp:lang/variants -->', $merged );
+		$this->assertStringStartsWith( '<!-- wp:multilingual/variants -->', $merged );
 		$this->assertSame( 4, substr_count( $merged, '<!-- wp:list -->' ) );
 	}
 
@@ -172,17 +172,17 @@ class Test_Lang_Translations extends Lang_TestCase {
 			$source
 		);
 		$spanish = str_replace( 'alt="Pueblo "blanco""', 'alt="Pueblo &quot;blanco&quot;"', $spanish );
-		$merged  = lang_merge_content( $source, $spanish, 'en_US', 'es_ES' );
+		$merged  = multilingual_merge_content( $source, $spanish, 'en_US', 'es_ES' );
 
-		$this->assertFalse( lang_has_variants( $merged ) );
+		$this->assertFalse( multilingual_has_variants( $merged ) );
 		$this->assertStringContainsString( '"es_ES":8', $merged );
 
 		$post_id = $this->create_post_with_content( $merged );
-		$blocks  = parse_blocks( lang_get_post_content( $post_id, 'es_ES' ) );
+		$blocks  = parse_blocks( multilingual_get_post_content( $post_id, 'es_ES' ) );
 
 		$this->assertSame( 8, $blocks[0]['attrs']['id'] );
-		$this->assertSame( 'Pueblo "blanco"', lang_get_block_value( $blocks[0], 'alt' ) );
-		$this->assertSame( 'https://example.org/b.jpg?a=1&b=2', lang_get_block_value( $blocks[0], 'url' ) );
+		$this->assertSame( 'Pueblo "blanco"', multilingual_get_block_value( $blocks[0], 'alt' ) );
+		$this->assertSame( 'https://example.org/b.jpg?a=1&b=2', multilingual_get_block_value( $blocks[0], 'url' ) );
 		$this->assertStringContainsString( 'wp-image-8', $blocks[0]['innerHTML'] );
 
 		$html = $this->render( $post_id, 'es_ES' );
@@ -197,9 +197,9 @@ class Test_Lang_Translations extends Lang_TestCase {
 	public function test_blocks_without_bindings_get_variants() {
 		$table   = '<!-- wp:table --><figure class="wp-block-table"><table><tbody><tr><td>One</td></tr></tbody></table></figure><!-- /wp:table -->';
 		$spanish = str_replace( 'One', 'Uno', $table );
-		$merged  = lang_merge_content( $table, $spanish, 'en_US', 'es_ES' );
+		$merged  = multilingual_merge_content( $table, $spanish, 'en_US', 'es_ES' );
 
-		$this->assertTrue( lang_has_variants( $merged ) );
+		$this->assertTrue( multilingual_has_variants( $merged ) );
 		$this->assert_languages(
 			$merged,
 			array(
@@ -210,17 +210,17 @@ class Test_Lang_Translations extends Lang_TestCase {
 		);
 
 		// What is read in a language can be saved again.
-		$this->assertSame( $this->normalize( $merged ), $this->normalize( lang_merge_content( $merged, $spanish, 'en_US', 'es_ES' ) ) );
-		$this->assertSame( $this->normalize( $table ), $this->normalize( lang_merge_content( $merged, $table, 'en_US', 'es_ES' ) ) );
+		$this->assertSame( $this->normalize( $merged ), $this->normalize( multilingual_merge_content( $merged, $spanish, 'en_US', 'es_ES' ) ) );
+		$this->assertSame( $this->normalize( $table ), $this->normalize( multilingual_merge_content( $merged, $table, 'en_US', 'es_ES' ) ) );
 	}
 
 	public function test_a_change_besides_the_text_makes_a_variant() {
 		$source  = '<!-- wp:paragraph --><p>One</p><!-- /wp:paragraph -->';
 		$spanish = '<!-- wp:paragraph {"align":"center"} --><p class="has-text-align-center">Uno</p><!-- /wp:paragraph -->';
-		$merged  = lang_merge_content( lang_merge_content( $source, str_replace( 'One', 'Uno', $source ), 'en_US', 'es_ES' ), $spanish, 'en_US', 'es_ES' );
+		$merged  = multilingual_merge_content( multilingual_merge_content( $source, str_replace( 'One', 'Uno', $source ), 'en_US', 'es_ES' ), $spanish, 'en_US', 'es_ES' );
 
-		$this->assertTrue( lang_has_variants( $merged ) );
-		$this->assertStringNotContainsString( 'lang/translations', $merged, 'The previous translation is gone.' );
+		$this->assertTrue( multilingual_has_variants( $merged ) );
+		$this->assertStringNotContainsString( 'multilingual/translations', $merged, 'The previous translation is gone.' );
 		$this->assert_languages( $merged, array( 'es_ES' => $spanish ) );
 	}
 
@@ -229,10 +229,10 @@ class Test_Lang_Translations extends Lang_TestCase {
 		$pattern = '<!-- wp:paragraph {"metadata":{"bindings":{"__default":{"source":"core/pattern-overrides"}},"name":"A"}} --><p>One</p><!-- /wp:paragraph -->';
 
 		foreach ( array( $bound, $pattern ) as $source ) {
-			$merged = lang_merge_content( $source, str_replace( 'One', 'Uno', $source ), 'en_US', 'es_ES' );
+			$merged = multilingual_merge_content( $source, str_replace( 'One', 'Uno', $source ), 'en_US', 'es_ES' );
 
-			$this->assertTrue( lang_has_variants( $merged ) );
-			$this->assertStringNotContainsString( 'lang/translations', $merged );
+			$this->assertTrue( multilingual_has_variants( $merged ) );
+			$this->assertStringNotContainsString( 'multilingual/translations', $merged );
 		}
 	}
 
@@ -257,12 +257,12 @@ class Test_Lang_Translations extends Lang_TestCase {
 		);
 
 		$post_id = $this->create_post_with_content( $content );
-		$this->assertSame( array( 'en_US', 'es_ES' ), array_keys( lang_get_post_translations( $post_id ) ) );
+		$this->assertSame( array( 'en_US', 'es_ES' ), array_keys( multilingual_get_post_translations( $post_id ) ) );
 		$this->assertStringNotContainsString( 'Flights', $this->render( $post_id, 'es_ES' ) );
 		$this->assertStringNotContainsString( 'Trenes', $this->render( $post_id, 'en_US' ) );
 
 		// The translation can have the blocks of its language, or the ones of the source.
-		$merged = lang_merge_content( $content, str_replace( array( 'Shared', 'Trenes' ), array( 'Común', 'Autobuses' ), $shared . $spanish ), 'en_US', 'es_ES' );
+		$merged = multilingual_merge_content( $content, str_replace( array( 'Shared', 'Trenes' ), array( 'Común', 'Autobuses' ), $shared . $spanish ), 'en_US', 'es_ES' );
 		$this->assert_languages(
 			$merged,
 			array(
@@ -271,15 +271,15 @@ class Test_Lang_Translations extends Lang_TestCase {
 			)
 		);
 
-		$merged = lang_merge_content( $shared . $only_en, str_replace( 'Shared', 'Común', $shared . $english ), 'en_US', 'es_ES' );
+		$merged = multilingual_merge_content( $shared . $only_en, str_replace( 'Shared', 'Común', $shared . $english ), 'en_US', 'es_ES' );
 		$this->assert_languages( $merged, array( 'es_ES' => str_replace( 'Shared', 'Común', $shared ) ) );
 
-		$this->assertSame( $shared . $only_en, lang_remove_content_translation( $content, 'es_ES', 'en_US' ) );
+		$this->assertSame( $shared . $only_en, multilingual_remove_content_translation( $content, 'es_ES', 'en_US' ) );
 	}
 
 	public function test_untrusted_translations_are_filtered() {
 		kses_init_filters();
-		$post_id = $this->create_post_with_content( lang_merge_content( self::SOURCE, str_replace( 'One', 'Uno <strong>b</strong><script>alert(1)</script>', self::SOURCE ), 'en_US', 'es_ES' ) );
+		$post_id = $this->create_post_with_content( multilingual_merge_content( self::SOURCE, str_replace( 'One', 'Uno <strong>b</strong><script>alert(1)</script>', self::SOURCE ), 'en_US', 'es_ES' ) );
 		kses_remove_filters();
 
 		$this->assertStringNotContainsString( 'script', get_post( $post_id )->post_content );
@@ -288,7 +288,7 @@ class Test_Lang_Translations extends Lang_TestCase {
 
 	public function test_mismatched_content_changes_nothing() {
 		$post_id = self::factory()->post->create( array( 'post_content' => self::SOURCE ) );
-		$result  = lang_create_translation(
+		$result  = multilingual_create_translation(
 			$post_id,
 			'es_ES',
 			array(
@@ -297,19 +297,19 @@ class Test_Lang_Translations extends Lang_TestCase {
 			)
 		);
 
-		$this->assertSame( 'lang_content_mismatch', $result->get_error_code() );
-		$this->assertNull( lang_get_post_translation( $post_id, 'es_ES' ) );
+		$this->assertSame( 'multilingual_content_mismatch', $result->get_error_code() );
+		$this->assertNull( multilingual_get_post_translation( $post_id, 'es_ES' ) );
 	}
 
 	public function test_delete_translation() {
 		$post_id = $this->create_translated_post( array( 'post_content' => self::SOURCE ), array( 'content' => str_replace( 'One', 'Uno', self::SOURCE ) ) );
 
-		$this->assertSame( array( 'es_ES' ), lang_get_content_languages( get_post( $post_id )->post_content ) );
-		$this->assertTrue( lang_delete_translation( $post_id, 'es_ES' ) );
+		$this->assertSame( array( 'es_ES' ), multilingual_get_content_languages( get_post( $post_id )->post_content ) );
+		$this->assertTrue( multilingual_delete_translation( $post_id, 'es_ES' ) );
 		$this->assertSame( $this->normalize( self::SOURCE ), $this->normalize( get_post( $post_id )->post_content ) );
-		$this->assertNull( lang_get_post_translation( $post_id, 'es_ES' ) );
+		$this->assertNull( multilingual_get_post_translation( $post_id, 'es_ES' ) );
 		$this->assertSame( array( 'en_US' ), array_keys( $this->get_rows( $post_id ) ) );
-		$this->assertSame( 'lang_no_translation', lang_delete_translation( $post_id, 'es_ES' )->get_error_code() );
+		$this->assertSame( 'multilingual_no_translation', multilingual_delete_translation( $post_id, 'es_ES' )->get_error_code() );
 	}
 
 	public function test_translation_data_filter() {
@@ -317,12 +317,12 @@ class Test_Lang_Translations extends Lang_TestCase {
 			$data['title'] = strtoupper( $data['title'] );
 			return $data;
 		};
-		add_filter( 'lang_translation_data', $filter );
+		add_filter( 'multilingual_translation_data', $filter );
 		$post_id = self::factory()->post->create( array( 'post_title' => 'Hello' ) );
-		lang_create_translation( $post_id, 'es_ES' );
-		remove_filter( 'lang_translation_data', $filter );
+		multilingual_create_translation( $post_id, 'es_ES' );
+		remove_filter( 'multilingual_translation_data', $filter );
 
-		$this->assertSame( 'HELLO', lang_get_post_translation( $post_id, 'es_ES' )['title'] );
+		$this->assertSame( 'HELLO', multilingual_get_post_translation( $post_id, 'es_ES' )['title'] );
 	}
 
 	/**
@@ -345,7 +345,7 @@ class Test_Lang_Translations extends Lang_TestCase {
 		$post_id = $this->create_post_with_content( $content );
 
 		foreach ( $expected as $locale => $markup ) {
-			$this->assertSame( $this->normalize( $markup ), $this->normalize( lang_get_post_content( $post_id, $locale ) ), $locale );
+			$this->assertSame( $this->normalize( $markup ), $this->normalize( multilingual_get_post_content( $post_id, $locale ) ), $locale );
 		}
 	}
 
@@ -359,9 +359,9 @@ class Test_Lang_Translations extends Lang_TestCase {
 	private function render( $post_id, $locale ) {
 		$query = new WP_Query( array( 'p' => $post_id ) );
 		$query->the_post();
-		lang_switch_language( $locale );
+		multilingual_switch_language( $locale );
 		$html = do_blocks( get_post()->post_content );
-		lang_restore_language();
+		multilingual_restore_language();
 		wp_reset_postdata();
 
 		return $html;

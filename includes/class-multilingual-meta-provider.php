@@ -2,7 +2,7 @@
 /**
  * Translations in post meta, the content included.
  *
- * @package Lang
+ * @package Multilingual
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -11,11 +11,11 @@ defined( 'ABSPATH' ) || exit;
  * Provider for content without blocks: the classic editor, or HTML from a page builder.
  *
  * Without blocks there is nothing to share between languages, so the whole
- * content is translated, in the `_lang_{locale}_post_content` meta.
+ * content is translated, in the `_multilingual_{locale}_post_content` meta.
  *
  * @since n.e.x.t
  */
-class Lang_Meta_Provider extends Lang_Blocks_Provider {
+class Multilingual_Meta_Provider extends Multilingual_Blocks_Provider {
 
 	/**
 	 * Returns the name of the provider.
@@ -40,7 +40,7 @@ class Lang_Meta_Provider extends Lang_Blocks_Provider {
 			return '' !== $post->post_content || $this->get_content_languages( $post );
 		}
 
-		return ! lang_is_multilingual_content( $post->post_content ) && $this->get_content_languages( $post );
+		return ! multilingual_is_multilingual_content( $post->post_content ) && $this->get_content_languages( $post );
 	}
 
 	/**
@@ -53,7 +53,7 @@ class Lang_Meta_Provider extends Lang_Blocks_Provider {
 		$languages = array();
 
 		foreach ( (array) get_post_meta( $post->ID ) as $meta_key => $values ) {
-			if ( '' !== (string) $values[0] && preg_match( '/^_lang_(.+)_post_content$/', $meta_key, $matches ) && lang_is_valid_locale( $matches[1] ) ) {
+			if ( '' !== (string) $values[0] && preg_match( '/^_multilingual_(.+)_post_content$/', $meta_key, $matches ) && multilingual_is_valid_locale( $matches[1] ) ) {
 				$languages[] = $matches[1];
 			}
 		}
@@ -69,7 +69,7 @@ class Lang_Meta_Provider extends Lang_Blocks_Provider {
 	 * @return string
 	 */
 	public function get_content( WP_Post $post, $locale ) {
-		$content = lang_get_post_language( $post ) === $locale ? '' : (string) get_post_meta( $post->ID, lang_get_meta_key( 'post_content', $locale ), true );
+		$content = multilingual_get_post_language( $post ) === $locale ? '' : (string) get_post_meta( $post->ID, multilingual_get_meta_key( 'post_content', $locale ), true );
 
 		return '' === $content ? $post->post_content : $content;
 	}
@@ -83,7 +83,7 @@ class Lang_Meta_Provider extends Lang_Blocks_Provider {
 	 * @return true
 	 */
 	protected function update_content( WP_Post $post, $locale, $content ) {
-		$key = lang_get_meta_key( 'post_content', $locale );
+		$key = multilingual_get_meta_key( 'post_content', $locale );
 
 		if ( '' === $content || $content === $post->post_content ) {
 			delete_post_meta( $post->ID, $key );
@@ -102,7 +102,7 @@ class Lang_Meta_Provider extends Lang_Blocks_Provider {
 	 * @return true|WP_Error
 	 */
 	public function delete( WP_Post $post, $locale ) {
-		delete_post_meta( $post->ID, lang_get_meta_key( 'post_content', $locale ) );
+		delete_post_meta( $post->ID, multilingual_get_meta_key( 'post_content', $locale ) );
 
 		return parent::delete( $post, $locale );
 	}

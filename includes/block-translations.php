@@ -6,7 +6,7 @@
  * attributes are in the bindings of the block:
  *
  *     <!-- wp:paragraph {"metadata":{"bindings":{"content":{
- *         "source":"lang/translations","args":{"values":{"es_ES":"Hola"}}
+ *         "source":"multilingual/translations","args":{"values":{"es_ES":"Hola"}}
  *     }}}} -->
  *     <p>Hello</p>
  *     <!-- /wp:paragraph -->
@@ -21,7 +21,7 @@
  * - `translatable`: false when the text is the same in every language. Only
  *   the editor uses it, to not ask for a translation.
  *
- * @package Lang
+ * @package Multilingual
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -31,24 +31,24 @@ defined( 'ABSPATH' ) || exit;
  *
  * @since n.e.x.t
  */
-const LANG_BINDINGS_SOURCE = 'lang/translations';
+const MULTILINGUAL_BINDINGS_SOURCE = 'multilingual/translations';
 
 /**
  * Registers the bindings source.
  *
  * @since n.e.x.t
  */
-function lang_register_bindings_source() {
+function multilingual_register_bindings_source() {
 	register_block_bindings_source(
-		LANG_BINDINGS_SOURCE,
+		MULTILINGUAL_BINDINGS_SOURCE,
 		array(
-			'label'              => __( 'Translations', 'lang' ),
+			'label'              => __( 'Translations', 'multilingual' ),
 			'uses_context'       => array( 'postId' ),
-			'get_value_callback' => 'lang_get_bound_value',
+			'get_value_callback' => 'multilingual_get_bound_value',
 		)
 	);
 }
-add_action( 'init', 'lang_register_bindings_source' );
+add_action( 'init', 'multilingual_register_bindings_source' );
 
 /**
  * Returns the translation of an attribute of a block that is being rendered.
@@ -60,10 +60,10 @@ add_action( 'init', 'lang_register_bindings_source' );
  * @param string   $attribute Attribute name.
  * @return string|int|null Value, or null to keep the markup.
  */
-function lang_get_bound_value( $args, $block, $attribute = '' ) {
-	$locale = lang_get_rendered_language( isset( $block->context['postId'] ) ? (int) $block->context['postId'] : 0 );
+function multilingual_get_bound_value( $args, $block, $attribute = '' ) {
+	$locale = multilingual_get_rendered_language( isset( $block->context['postId'] ) ? (int) $block->context['postId'] : 0 );
 	$value  = isset( $args['values'][ $locale ] ) ? $args['values'][ $locale ] : null;
-	$labels = lang_get_block_labels();
+	$labels = multilingual_get_block_labels();
 
 	// A dynamic block without its label may not be rendered.
 	if ( '' === $value && isset( $labels[ $block->name ] ) && in_array( $attribute, $labels[ $block->name ], true ) ) {
@@ -84,14 +84,14 @@ function lang_get_bound_value( $args, $block, $attribute = '' ) {
  * @param int $post_id Post that has the blocks, or 0 for the blocks of a template.
  * @return string Locale.
  */
-function lang_get_rendered_language( $post_id ) {
-	$locale = $post_id ? lang_get_displayed_post_language( $post_id ) : null;
+function multilingual_get_rendered_language( $post_id ) {
+	$locale = $post_id ? multilingual_get_displayed_post_language( $post_id ) : null;
 
 	if ( $locale ) {
 		return $locale;
 	}
 
-	return lang_has_language_context() ? lang_get_current_language() : lang_get_default_language();
+	return multilingual_has_language_context() ? multilingual_get_current_language() : multilingual_get_default_language();
 }
 
 /**
@@ -104,8 +104,8 @@ function lang_get_rendered_language( $post_id ) {
  * @param WP_Block|null $parent_block Parent block.
  * @return string|null
  */
-function lang_skip_blocks_of_other_languages( $pre_render, $parsed_block, $parent_block = null ) {
-	$languages = null === $pre_render ? lang_get_block_languages( $parsed_block ) : array();
+function multilingual_skip_blocks_of_other_languages( $pre_render, $parsed_block, $parent_block = null ) {
+	$languages = null === $pre_render ? multilingual_get_block_languages( $parsed_block ) : array();
 
 	if ( ! $languages ) {
 		return $pre_render;
@@ -113,9 +113,9 @@ function lang_skip_blocks_of_other_languages( $pre_render, $parsed_block, $paren
 
 	$post_id = $parent_block && isset( $parent_block->context['postId'] ) ? $parent_block->context['postId'] : get_the_ID();
 
-	return in_array( lang_get_rendered_language( (int) $post_id ), $languages, true ) ? $pre_render : '';
+	return in_array( multilingual_get_rendered_language( (int) $post_id ), $languages, true ) ? $pre_render : '';
 }
-add_filter( 'pre_render_block', 'lang_skip_blocks_of_other_languages', 10, 3 );
+add_filter( 'pre_render_block', 'multilingual_skip_blocks_of_other_languages', 10, 3 );
 
 /**
  * Returns the attributes of a block type that can be translated.
@@ -127,7 +127,7 @@ add_filter( 'pre_render_block', 'lang_skip_blocks_of_other_languages', 10, 3 );
  * @param string|null $block_name Block name.
  * @return string[]
  */
-function lang_get_translatable_block_attributes( $block_name ) {
+function multilingual_get_translatable_block_attributes( $block_name ) {
 	$attributes = array(
 		'core/paragraph' => array( 'content' ),
 		'core/heading'   => array( 'content' ),
@@ -136,9 +136,9 @@ function lang_get_translatable_block_attributes( $block_name ) {
 		// Without the ID, the class and the srcset would be those of the source image.
 		'core/image'     => array( 'id', 'url', 'alt', 'title', 'caption' ),
 	);
-	$attributes = array_merge( $attributes, lang_get_block_labels() );
+	$attributes = array_merge( $attributes, multilingual_get_block_labels() );
 
-	// The links to a post or a term get their URL on their own. See lang_translate_navigation_link().
+	// The links to a post or a term get their URL on their own. See multilingual_translate_navigation_link().
 	foreach ( array( 'core/navigation-link', 'core/navigation-submenu' ) as $link ) {
 		$attributes[ $link ][] = 'url';
 	}
@@ -154,7 +154,7 @@ function lang_get_translatable_block_attributes( $block_name ) {
 	 * @param string[] $attributes Attribute names.
 	 * @param string   $block_name Block name.
 	 */
-	$translatable = (array) apply_filters( 'lang_translatable_block_attributes', isset( $attributes[ $block_name ] ) ? $attributes[ $block_name ] : array(), (string) $block_name );
+	$translatable = (array) apply_filters( 'multilingual_translatable_block_attributes', isset( $attributes[ $block_name ] ) ? $attributes[ $block_name ] : array(), (string) $block_name );
 
 	return $translatable ? array_values( array_intersect( $translatable, get_block_bindings_supported_attributes( $block_name ) ) ) : array();
 }
@@ -170,7 +170,7 @@ function lang_get_translatable_block_attributes( $block_name ) {
  * @param array $block Parsed block.
  * @return string[]
  */
-function lang_get_free_block_attributes( $block ) {
+function multilingual_get_free_block_attributes( $block ) {
 	$bindings = isset( $block['attrs']['metadata']['bindings'] ) ? (array) $block['attrs']['metadata']['bindings'] : array();
 
 	if ( isset( $bindings['__default'] ) ) {
@@ -179,9 +179,9 @@ function lang_get_free_block_attributes( $block ) {
 
 	return array_values(
 		array_filter(
-			lang_get_translatable_block_attributes( $block['blockName'] ),
+			multilingual_get_translatable_block_attributes( $block['blockName'] ),
 			static function ( $attribute ) use ( $bindings ) {
-				return ! isset( $bindings[ $attribute ] ) || lang_is_translation_binding( $bindings[ $attribute ] );
+				return ! isset( $bindings[ $attribute ] ) || multilingual_is_translation_binding( $bindings[ $attribute ] );
 			}
 		)
 	);
@@ -195,8 +195,8 @@ function lang_get_free_block_attributes( $block ) {
  * @param mixed $binding Binding.
  * @return bool
  */
-function lang_is_translation_binding( $binding ) {
-	return isset( $binding['source'] ) && LANG_BINDINGS_SOURCE === $binding['source'];
+function multilingual_is_translation_binding( $binding ) {
+	return isset( $binding['source'] ) && MULTILINGUAL_BINDINGS_SOURCE === $binding['source'];
 }
 
 /**
@@ -207,10 +207,10 @@ function lang_is_translation_binding( $binding ) {
  * @param array $block Parsed block.
  * @return string[] Locales, or an empty array when it is in every language.
  */
-function lang_get_block_languages( $block ) {
+function multilingual_get_block_languages( $block ) {
 	$languages = isset( $block['attrs']['metadata']['languages'] ) ? $block['attrs']['metadata']['languages'] : array();
 
-	return is_array( $languages ) ? array_values( array_filter( $languages, 'lang_is_valid_locale' ) ) : array();
+	return is_array( $languages ) ? array_values( array_filter( $languages, 'multilingual_is_valid_locale' ) ) : array();
 }
 
 /**
@@ -222,8 +222,8 @@ function lang_get_block_languages( $block ) {
  * @param string $locale Locale.
  * @return bool
  */
-function lang_is_block_in_language( $block, $locale ) {
-	$languages = lang_get_block_languages( $block );
+function multilingual_is_block_in_language( $block, $locale ) {
+	$languages = multilingual_get_block_languages( $block );
 
 	return ! $languages || in_array( $locale, $languages, true );
 }
@@ -237,8 +237,8 @@ function lang_is_block_in_language( $block, $locale ) {
  * @param string $source Source language of the post.
  * @return string Locale.
  */
-function lang_get_block_markup_language( $block, $source ) {
-	return lang_is_block_in_language( $block, $source ) ? $source : lang_get_block_languages( $block )[0];
+function multilingual_get_block_markup_language( $block, $source ) {
+	return multilingual_is_block_in_language( $block, $source ) ? $source : multilingual_get_block_languages( $block )[0];
 }
 
 /**
@@ -250,10 +250,10 @@ function lang_get_block_markup_language( $block, $source ) {
  * @param string $locale Locale.
  * @return array<string, string|int> Values keyed by attribute.
  */
-function lang_get_block_translation( $block, $locale ) {
+function multilingual_get_block_translation( $block, $locale ) {
 	$values = array();
 
-	foreach ( lang_get_free_block_attributes( $block ) as $attribute ) {
+	foreach ( multilingual_get_free_block_attributes( $block ) as $attribute ) {
 		$value = isset( $block['attrs']['metadata']['bindings'][ $attribute ]['args']['values'][ $locale ] ) ? $block['attrs']['metadata']['bindings'][ $attribute ]['args']['values'][ $locale ] : null;
 
 		if ( is_string( $value ) || is_int( $value ) ) {
@@ -275,9 +275,9 @@ function lang_get_block_translation( $block, $locale ) {
  * @param string|int|null $value     Translation, or null to remove it.
  * @return array
  */
-function lang_set_block_translation( $block, $attribute, $locale, $value ) {
+function multilingual_set_block_translation( $block, $attribute, $locale, $value ) {
 	if ( null !== $value ) {
-		$block['attrs']['metadata']['bindings'][ $attribute ]['source']                    = LANG_BINDINGS_SOURCE;
+		$block['attrs']['metadata']['bindings'][ $attribute ]['source']                    = MULTILINGUAL_BINDINGS_SOURCE;
 		$block['attrs']['metadata']['bindings'][ $attribute ]['args']['values'][ $locale ] = $value;
 		unset( $block['attrs']['metadata']['translatable'] );
 
@@ -294,7 +294,7 @@ function lang_set_block_translation( $block, $attribute, $locale, $value ) {
 		unset( $block['attrs']['metadata']['bindings'][ $attribute ] );
 	}
 
-	return lang_remove_empty_metadata( $block );
+	return multilingual_remove_empty_metadata( $block );
 }
 
 /**
@@ -305,7 +305,7 @@ function lang_set_block_translation( $block, $attribute, $locale, $value ) {
  * @param array $block Parsed block.
  * @return array
  */
-function lang_remove_empty_metadata( $block ) {
+function multilingual_remove_empty_metadata( $block ) {
 	if ( empty( $block['attrs']['metadata']['bindings'] ) ) {
 		unset( $block['attrs']['metadata']['bindings'] );
 	}
@@ -325,7 +325,7 @@ function lang_remove_empty_metadata( $block ) {
  * @param array $block Parsed block.
  * @return array
  */
-function lang_remove_language_metadata( $block ) {
+function multilingual_remove_language_metadata( $block ) {
 	if ( ! isset( $block['attrs']['metadata'] ) || ! is_array( $block['attrs']['metadata'] ) ) {
 		return $block;
 	}
@@ -336,12 +336,12 @@ function lang_remove_language_metadata( $block ) {
 		$block['attrs']['metadata']['bindings'] = array_filter(
 			(array) $block['attrs']['metadata']['bindings'],
 			static function ( $binding ) {
-				return ! lang_is_translation_binding( $binding );
+				return ! multilingual_is_translation_binding( $binding );
 			}
 		);
 	}
 
-	return lang_remove_empty_metadata( $block );
+	return multilingual_remove_empty_metadata( $block );
 }
 
 /**
@@ -353,7 +353,7 @@ function lang_remove_language_metadata( $block ) {
  * @param string $attribute  Attribute.
  * @return array
  */
-function lang_get_block_attribute_definition( $block_name, $attribute ) {
+function multilingual_get_block_attribute_definition( $block_name, $attribute ) {
 	$block_type = WP_Block_Type_Registry::get_instance()->get_registered( $block_name );
 
 	return array_merge(
@@ -375,14 +375,14 @@ function lang_get_block_attribute_definition( $block_name, $attribute ) {
  * @param string $attribute Attribute.
  * @return mixed Value, or null when the block does not have it.
  */
-function lang_get_block_value( $block, $attribute ) {
-	$definition = lang_get_block_attribute_definition( $block['blockName'], $attribute );
+function multilingual_get_block_value( $block, $attribute ) {
+	$definition = multilingual_get_block_attribute_definition( $block['blockName'], $attribute );
 
 	if ( ! $definition['source'] ) {
 		return isset( $block['attrs'][ $attribute ] ) ? $block['attrs'][ $attribute ] : null;
 	}
 
-	$html = isset( $block['innerContent'][0] ) && is_string( $block['innerContent'][0] ) ? Lang_Block_HTML::find( $block['innerContent'][0], $definition['selector'] ) : null;
+	$html = isset( $block['innerContent'][0] ) && is_string( $block['innerContent'][0] ) ? Multilingual_Block_HTML::find( $block['innerContent'][0], $definition['selector'] ) : null;
 
 	if ( ! $html ) {
 		return null;
@@ -407,8 +407,8 @@ function lang_get_block_value( $block, $attribute ) {
  * @param string|int $value     Value.
  * @return array
  */
-function lang_set_block_value( $block, $attribute, $value ) {
-	$definition = lang_get_block_attribute_definition( $block['blockName'], $attribute );
+function multilingual_set_block_value( $block, $attribute, $value ) {
+	$definition = multilingual_get_block_attribute_definition( $block['blockName'], $attribute );
 	$markup     = isset( $block['innerContent'][0] ) && is_string( $block['innerContent'][0] ) ? $block['innerContent'][0] : '';
 
 	if ( ! $definition['source'] ) {
@@ -418,7 +418,7 @@ function lang_set_block_value( $block, $attribute, $value ) {
 			$markup = preg_replace( '/\bwp-image-\d+\b/', 'wp-image-' . (int) $value, $markup, 1 );
 		}
 	} else {
-		$html = Lang_Block_HTML::find( $markup, $definition['selector'] );
+		$html = Multilingual_Block_HTML::find( $markup, $definition['selector'] );
 
 		if ( $html && 'attribute' === $definition['source'] ) {
 			$html->set_attribute( $definition['attribute'], (string) $value );
@@ -446,14 +446,14 @@ function lang_set_block_value( $block, $attribute, $value ) {
  * @param array $block Parsed block.
  * @return array Attributes and markup, without the inner blocks.
  */
-function lang_get_untranslatable_parts( $block ) {
-	foreach ( lang_get_free_block_attributes( $block ) as $attribute ) {
-		if ( null !== lang_get_block_value( $block, $attribute ) ) {
-			$block = lang_set_block_value( $block, $attribute, 0 );
+function multilingual_get_untranslatable_parts( $block ) {
+	foreach ( multilingual_get_free_block_attributes( $block ) as $attribute ) {
+		if ( null !== multilingual_get_block_value( $block, $attribute ) ) {
+			$block = multilingual_set_block_value( $block, $attribute, 0 );
 		}
 	}
 
-	$block = lang_remove_language_metadata( $block );
+	$block = multilingual_remove_language_metadata( $block );
 	ksort( $block['attrs'] );
 
 	return array( $block['attrs'], trim( preg_replace( '/\s+/', ' ', $block['innerHTML'] ) ) );
@@ -468,17 +468,17 @@ function lang_get_untranslatable_parts( $block ) {
  * @param string $locale Locale.
  * @return array
  */
-function lang_apply_block_translation( $block, $locale ) {
-	foreach ( lang_get_block_translation( $block, $locale ) as $attribute => $value ) {
-		$definition = lang_get_block_attribute_definition( $block['blockName'], $attribute );
+function multilingual_apply_block_translation( $block, $locale ) {
+	foreach ( multilingual_get_block_translation( $block, $locale ) as $attribute => $value ) {
+		$definition = multilingual_get_block_attribute_definition( $block['blockName'], $attribute );
 
 		// Like core when it renders a binding.
 		if ( in_array( $definition['source'], array( 'html', 'rich-text' ), true ) ) {
 			$value = wp_kses_post( $value );
 		}
 
-		$block = lang_set_block_value( $block, $attribute, $value );
+		$block = multilingual_set_block_value( $block, $attribute, $value );
 	}
 
-	return lang_remove_language_metadata( $block );
+	return multilingual_remove_language_metadata( $block );
 }

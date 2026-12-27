@@ -2,7 +2,7 @@
 /**
  * Sitemap renderer with `xhtml:link` language alternates.
  *
- * @package Lang
+ * @package Multilingual
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -17,7 +17,7 @@ defined( 'ABSPATH' ) || exit;
  *
  * @since n.e.x.t
  */
-class Lang_Sitemaps_Renderer extends WP_Sitemaps_Renderer {
+class Multilingual_Sitemaps_Renderer extends WP_Sitemaps_Renderer {
 
 	/**
 	 * XHTML namespace used by the alternate links.

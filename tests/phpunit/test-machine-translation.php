@@ -2,10 +2,10 @@
 /**
  * Tests for machine translation.
  *
- * @package Lang
+ * @package Multilingual
  */
 
-class Test_Lang_Machine_Translation extends Lang_TestCase {
+class Test_Multilingual_Machine_Translation extends Multilingual_TestCase {
 
 	/**
 	 * Adds a translator.
@@ -14,7 +14,7 @@ class Test_Lang_Machine_Translation extends Lang_TestCase {
 	 */
 	private function add_translator( $callback ) {
 		add_filter(
-			'lang_translator',
+			'multilingual_translator',
 			static function () use ( $callback ) {
 				return array(
 					'name'     => 'Test',
@@ -25,9 +25,9 @@ class Test_Lang_Machine_Translation extends Lang_TestCase {
 	}
 
 	public function test_no_translator() {
-		$this->assertNull( lang_get_translator() );
-		$this->assertNull( lang_get_editor_settings()['translator'] );
-		$this->assertWPError( lang_translate_texts( array( 'Hello' ), 'es_ES', self::factory()->post->create() ) );
+		$this->assertNull( multilingual_get_translator() );
+		$this->assertNull( multilingual_get_editor_settings()['translator'] );
+		$this->assertWPError( multilingual_translate_texts( array( 'Hello' ), 'es_ES', self::factory()->post->create() ) );
 	}
 
 	public function test_translator() {
@@ -48,11 +48,11 @@ class Test_Lang_Machine_Translation extends Lang_TestCase {
 				'origin' => 'service',
 				'batch'  => 20,
 			),
-			lang_get_editor_settings()['translator']
+			multilingual_get_editor_settings()['translator']
 		);
 		$this->assertSame(
 			array( 'en_US-es_ES <strong>A</strong>', 'en_US-es_ES <strong>B</strong>' ),
-			lang_translate_texts( array( 'A', 'B' ), 'es_ES', self::factory()->post->create() )
+			multilingual_translate_texts( array( 'A', 'B' ), 'es_ES', self::factory()->post->create() )
 		);
 	}
 
@@ -66,11 +66,11 @@ class Test_Lang_Machine_Translation extends Lang_TestCase {
 			}
 		);
 
-		$this->assertWPError( lang_translate_texts( array( 'A', 'B' ), 'es_ES', $post_id ) );
+		$this->assertWPError( multilingual_translate_texts( array( 'A', 'B' ), 'es_ES', $post_id ) );
 
 		$answer = array( 'A', null );
 
-		$this->assertWPError( lang_translate_texts( array( 'A', 'B' ), 'es_ES', $post_id ) );
+		$this->assertWPError( multilingual_translate_texts( array( 'A', 'B' ), 'es_ES', $post_id ) );
 	}
 
 	public function test_route_needs_permission() {
@@ -80,7 +80,7 @@ class Test_Lang_Machine_Translation extends Lang_TestCase {
 			}
 		);
 
-		$request = new WP_REST_Request( 'POST', '/lang/v1/posts/' . self::factory()->post->create() . '/translate' );
+		$request = new WP_REST_Request( 'POST', '/multilingual/v1/posts/' . self::factory()->post->create() . '/translate' );
 		$request->set_param( 'locale', 'es_ES' );
 		$request->set_param( 'texts', array( 'Hello' ) );
 

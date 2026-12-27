@@ -1,9 +1,9 @@
 /* Language selector of the top bar, before the settings button. */
-.interface-pinned-items .lang-selector {
+.interface-pinned-items .multilingual-selector {
 	order: -1;
 }
 
-.lang-selector .components-button {
+.multilingual-selector .components-button {
 	gap: 4px;
 	padding: 0 8px 0 4px;
 	font-weight: 500;
@@ -11,16 +11,16 @@
 
 /* The icon is made of lines. */
 .components-button svg[stroke="currentColor"],
-.lang-translate-button svg {
+.multilingual-translate-button svg {
 	fill: none;
 }
 
-.lang-selector__popover .components-popover__content {
+.multilingual-selector__popover .components-popover__content {
 	width: 240px;
 	padding: 8px;
 }
 
-.lang-selector__item {
+.multilingual-selector__item {
 	display: flex;
 	flex: 1;
 	justify-content: space-between;
@@ -28,23 +28,23 @@
 	width: 100%;
 }
 
-.lang-selector__popover .components-menu-item__item {
+.multilingual-selector__popover .components-menu-item__item {
 	flex: 1;
 	min-width: 0;
 }
 
-.lang-selector__note {
+.multilingual-selector__note {
 	color: #757575;
 	font-size: 12px;
 }
 
-.lang-selector__hidden {
+.multilingual-selector__hidden {
 	margin: 4px 8px 8px;
 	color: #757575;
 	font-size: 12px;
 }
 
-.lang-selector__settings {
+.multilingual-selector__settings {
 	display: flex;
 	flex-direction: column;
 	align-items: flex-start;
@@ -54,12 +54,12 @@
 	border-top: 1px solid #ddd;
 }
 
-.lang-selector__settings .components-base-control {
+.multilingual-selector__settings .components-base-control {
 	width: 100%;
 }
 
 /* Translate button of a field: only on hover, on focus, or without a mouse. */
-.lang-translate-button {
+.multilingual-translate-button {
 	display: inline-flex;
 	flex: none;
 	align-items: center;
@@ -75,47 +75,47 @@
 	opacity: 0;
 }
 
-.lang-translate-button svg {
-	width: var(--lang-icon-size, 16px);
-	height: var(--lang-icon-size, 16px);
+.multilingual-translate-button svg {
+	width: var(--multilingual-icon-size, 16px);
+	height: var(--multilingual-icon-size, 16px);
 }
 
-.lang-translate-button:hover {
+.multilingual-translate-button:hover {
 	color: #1e1e1e;
 }
 
-.lang-translate-button:focus-visible {
+.multilingual-translate-button:focus-visible {
 	outline: 2px solid var(--wp-admin-theme-color, #3858e9);
 	outline-offset: -2px;
 }
 
-:is(.lang-summary-field, .lang-meta-field):is(:hover, :focus-within) .lang-translate-button {
+:is(.multilingual-summary-field, .multilingual-meta-field):is(:hover, :focus-within) .multilingual-translate-button {
 	opacity: 1;
 }
 
 @media (hover: none) and (pointer: coarse) {
-	.lang-translate-button {
+	.multilingual-translate-button {
 		opacity: 1;
 	}
 }
 
 /* Fields of the summary panel. */
-.lang-summary-field {
+.multilingual-summary-field {
 	position: relative;
 }
 
-.lang-summary-field .lang-translate-button {
+.multilingual-summary-field .multilingual-translate-button {
 	z-index: 2;
 	height: 24px;
 	margin: 0 -4px 0 0;
 	order: 1;
 }
 
-.lang-summary-field .editor-all-actions-button {
+.multilingual-summary-field .editor-all-actions-button {
 	order: 2;
 }
 
-.lang-summary-field__value {
+.multilingual-summary-field__value {
 	flex: 1;
 	min-width: 0;
 	padding: 2px 0;
@@ -129,60 +129,60 @@
 	cursor: pointer;
 }
 
-.lang-summary-field__value.is-missing {
+.multilingual-summary-field__value.is-missing {
 	color: #757575;
 }
 
-.lang-summary-field__value.is-title {
+.multilingual-summary-field__value.is-title {
 	font-weight: 500;
 }
 
 /* The excerpt has its label over the value. */
-.lang-summary-field.dataforms-layouts-panel__field-trigger--label-top.is-lang-translation {
+.multilingual-summary-field.dataforms-layouts-panel__field-trigger--label-top.is-multilingual-translation {
 	flex-wrap: wrap;
 }
 
-.lang-summary-field.dataforms-layouts-panel__field-trigger--label-top .lang-translate-button {
+.multilingual-summary-field.dataforms-layouts-panel__field-trigger--label-top .multilingual-translate-button {
 	position: absolute;
 	top: 0;
 	right: 0;
 	margin: 0;
 }
 
-.lang-summary-field.dataforms-layouts-panel__field-trigger--label-top:not(.is-lang-translation) .lang-translate-button {
+.multilingual-summary-field.dataforms-layouts-panel__field-trigger--label-top:not(.is-multilingual-translation) .multilingual-translate-button {
 	right: 28px;
 }
 
-.lang-summary-field.dataforms-layouts-panel__field-trigger--label-top .lang-summary-field__value {
+.multilingual-summary-field.dataforms-layouts-panel__field-trigger--label-top .multilingual-summary-field__value {
 	flex-basis: 100%;
 }
 
 /* In a translation, the value and the button of core are those of the original. */
-.lang-summary-field.is-lang-translation :is(.editor-post-card-panel__title, .dataforms-layouts-panel__field-control, .dataforms-layouts-panel__field-trigger-icon, .editor-post-panel__row-control) {
+.multilingual-summary-field.is-multilingual-translation :is(.editor-post-card-panel__title, .dataforms-layouts-panel__field-control, .dataforms-layouts-panel__field-trigger-icon, .editor-post-panel__row-control) {
 	display: none;
 }
 
 /* Post meta. */
-.lang-meta-field {
+.multilingual-meta-field {
 	position: relative;
 }
 
-.lang-meta-field + .lang-meta-field {
+.multilingual-meta-field + .multilingual-meta-field {
 	margin-top: 16px;
 }
 
-.lang-meta-field .lang-translate-button {
+.multilingual-meta-field .multilingual-translate-button {
 	position: absolute;
 	top: -8px;
 	right: 0;
 }
 
 /* Dialog with a field in every language. */
-.lang-dialog__field + .lang-dialog__field {
+.multilingual-dialog__field + .multilingual-dialog__field {
 	margin-top: 16px;
 }
 
-.lang-dialog__field .components-base-control__label {
+.multilingual-dialog__field .components-base-control__label {
 	display: flex;
 	justify-content: space-between;
 	width: 100%;
@@ -191,26 +191,26 @@
 	text-transform: none;
 }
 
-.lang-dialog__field textarea {
+.multilingual-dialog__field textarea {
 	field-sizing: content;
 }
 
-.lang-dialog__field textarea::placeholder {
+.multilingual-dialog__field textarea::placeholder {
 	color: #757575;
 }
 
-.lang-dialog__note {
+.multilingual-dialog__note {
 	color: #757575;
 	font-size: 12px;
 	font-weight: 400;
 }
 
-.lang-dialog__help {
+.multilingual-dialog__help {
 	margin: 16px 0 0;
 	color: #757575;
 }
 
-.lang-dialog__actions {
+.multilingual-dialog__actions {
 	display: flex;
 	justify-content: flex-end;
 	gap: 8px;
@@ -218,22 +218,22 @@
 }
 
 /* Languages of a block, in its toolbar. */
-.lang-block-languages .components-popover__content {
+.multilingual-block-languages .components-popover__content {
 	width: 300px;
 	padding: 8px;
 }
 
-.lang-block-languages .components-menu-item__info {
+.multilingual-block-languages .components-menu-item__info {
 	text-align: start;
 }
 
-.lang-block-languages__list {
+.multilingual-block-languages__list {
 	display: flex;
 	flex-direction: column;
 	gap: 8px;
 	padding: 4px 8px 8px 40px;
 }
 
-.components-toolbar-button.has-icon .lang-block-languages__label {
+.components-toolbar-button.has-icon .multilingual-block-languages__label {
 	margin-left: 4px;
 }

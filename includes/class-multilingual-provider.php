@@ -2,7 +2,7 @@
 /**
  * Base class of the translation providers.
  *
- * @package Lang
+ * @package Multilingual
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -10,16 +10,16 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Reads and writes the translations of a post in some storage.
  *
- * The public functions (lang_get_post_translations(), lang_update_translation(),
+ * The public functions (multilingual_get_post_translations(), multilingual_update_translation(),
  * the REST API, the abilities…) ask the provider of the post, so the code that
  * uses them does not need to know where the translations are.
  *
  * A provider that stores translations outside post meta and the content has to
- * call lang_index_post() when they change, to keep listings and slugs right.
+ * call multilingual_index_post() when they change, to keep listings and slugs right.
  *
  * @since n.e.x.t
  */
-abstract class Lang_Provider {
+abstract class Multilingual_Provider {
 
 	/**
 	 * Returns the name of the provider.

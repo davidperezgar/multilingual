@@ -11,7 +11,7 @@
 	const { __ } = wp.i18n;
 	const ServerSideRender = wp.serverSideRender;
 
-	const NAME = 'lang/language-switcher';
+	const NAME = 'multilingual/language-switcher';
 
 	function Edit( { attributes, setAttributes } ) {
 		const toggle = ( key, label, help ) =>
@@ -31,23 +31,23 @@
 				null,
 				el(
 					PanelBody,
-					{ title: __( 'Settings', 'lang' ) },
+					{ title: __( 'Settings', 'multilingual' ) },
 					el( SelectControl, {
 						__next40pxDefaultSize: true,
 						__nextHasNoMarginBottom: true,
-						label: __( 'Show', 'lang' ),
+						label: __( 'Show', 'multilingual' ),
 						value: attributes.display,
 						options: [
-							{ label: __( 'Language names', 'lang' ), value: 'name' },
-							{ label: __( 'Language codes', 'lang' ), value: 'code' },
+							{ label: __( 'Language names', 'multilingual' ), value: 'name' },
+							{ label: __( 'Language codes', 'multilingual' ), value: 'code' },
 						],
 						onChange: ( display ) => setAttributes( { display } ),
 					} ),
-					toggle( 'showCurrent', __( 'Show the current language', 'lang' ) ),
+					toggle( 'showCurrent', __( 'Show the current language', 'multilingual' ) ),
 					toggle(
 						'hideUntranslated',
-						__( 'Hide languages without a translation', 'lang' ),
-						__( 'Otherwise they link to the home page of the language.', 'lang' )
+						__( 'Hide languages without a translation', 'multilingual' ),
+						__( 'Otherwise they link to the home page of the language.', 'multilingual' )
 					)
 				)
 			),
@@ -63,7 +63,7 @@
 	} );
 
 	// Allow the block inside the Navigation block.
-	wp.hooks.addFilter( 'blocks.registerBlockType', 'lang/language-switcher/navigation', ( settings, name ) =>
+	wp.hooks.addFilter( 'blocks.registerBlockType', 'multilingual/language-switcher/navigation', ( settings, name ) =>
 		'core/navigation' === name && Array.isArray( settings.allowedBlocks ) && ! settings.allowedBlocks.includes( NAME )
 			? Object.assign( {}, settings, { allowedBlocks: settings.allowedBlocks.concat( NAME ) } )
 			: settings

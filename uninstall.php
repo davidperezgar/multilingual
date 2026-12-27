@@ -4,9 +4,9 @@
  *
  * Translations stay in the meta, the content and the options they are in: they
  * are content of the site, and installing the plugin again builds the index
- * from them. So does `lang_fallback_language`, the language of the posts that store none.
+ * from them. So does `multilingual_fallback_language`, the language of the posts that store none.
  *
- * @package Lang
+ * @package Multilingual
  */
 
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
@@ -14,7 +14,7 @@ defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 /**
  * Removes the plugin data of the current site.
  */
-function lang_uninstall_site() {
+function multilingual_uninstall_site() {
 	global $wpdb;
 
 	// phpcs:disable WordPress.DB.DirectDatabaseQuery -- Removes the plugin table.
@@ -26,15 +26,15 @@ function lang_uninstall_site() {
 	}
 	// phpcs:enable
 
-	delete_option( 'lang_db_version' );
-	delete_option( 'lang_index_complete' );
-	delete_option( 'lang_languages' );
-	delete_option( 'lang_default_language' );
-	delete_option( 'lang_url_strategy' );
-	delete_option( 'lang_url_prefix_default' );
-	delete_option( 'lang_domains' );
-	delete_option( 'lang_browser_redirect' );
-	wp_clear_scheduled_hook( 'lang_index_posts' );
+	delete_option( 'multilingual_db_version' );
+	delete_option( 'multilingual_index_complete' );
+	delete_option( 'multilingual_languages' );
+	delete_option( 'multilingual_default_language' );
+	delete_option( 'multilingual_url_strategy' );
+	delete_option( 'multilingual_url_prefix_default' );
+	delete_option( 'multilingual_domains' );
+	delete_option( 'multilingual_browser_redirect' );
+	wp_clear_scheduled_hook( 'multilingual_index_posts' );
 	wp_cache_flush();
 }
 
@@ -44,11 +44,11 @@ if ( is_multisite() ) {
 			'fields' => 'ids',
 			'number' => 0,
 		)
-	) as $lang_site_id ) {
-		switch_to_blog( $lang_site_id );
-		lang_uninstall_site();
+	) as $multilingual_site_id ) {
+		switch_to_blog( $multilingual_site_id );
+		multilingual_uninstall_site();
 		restore_current_blog();
 	}
 } else {
-	lang_uninstall_site();
+	multilingual_uninstall_site();
 }
