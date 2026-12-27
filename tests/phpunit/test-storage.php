@@ -2,15 +2,15 @@
 /**
  * Tests for the language index.
  *
- * @package Lang
+ * @package Multilingual
  */
 
-class Test_Lang_Storage extends Lang_TestCase {
+class Test_Multilingual_Storage extends Multilingual_TestCase {
 
 	public function test_install_is_idempotent() {
-		$this->assertTrue( lang_install() );
-		$this->assertTrue( lang_install() );
-		$this->assertTrue( lang_is_storage_ready() );
+		$this->assertTrue( multilingual_install() );
+		$this->assertTrue( multilingual_install() );
+		$this->assertTrue( multilingual_is_storage_ready() );
 	}
 
 	public function test_index_follows_the_post() {
@@ -59,7 +59,7 @@ class Test_Lang_Storage extends Lang_TestCase {
 	public function test_changing_source_language_moves_the_row() {
 		$post_id = self::factory()->post->create();
 
-		$this->assertTrue( lang_set_post_language( $post_id, 'ca' ) );
+		$this->assertTrue( multilingual_set_post_language( $post_id, 'ca' ) );
 		$this->assertSame( array( 'ca' ), array_keys( $this->get_rows( $post_id ) ) );
 	}
 
@@ -67,18 +67,18 @@ class Test_Lang_Storage extends Lang_TestCase {
 		$first  = $this->create_translated_post();
 		$second = $this->create_translated_post( array( 'post_title' => 'Hi' ) );
 
-		$this->assertSame( 'hola', lang_get_post_translation( $first, 'es_ES' )['slug'] );
-		$this->assertSame( 'hola-2', lang_get_post_translation( $second, 'es_ES' )['slug'] );
+		$this->assertSame( 'hola', multilingual_get_post_translation( $first, 'es_ES' )['slug'] );
+		$this->assertSame( 'hola-2', multilingual_get_post_translation( $second, 'es_ES' )['slug'] );
 
 		// The same slug in another language is fine.
-		lang_create_translation( $second, 'ca', array( 'title' => 'Hola' ) );
-		$this->assertSame( 'hola', lang_get_post_translation( $second, 'ca' )['slug'] );
+		multilingual_create_translation( $second, 'ca', array( 'title' => 'Hola' ) );
+		$this->assertSame( 'hola', multilingual_get_post_translation( $second, 'ca' )['slug'] );
 	}
 
 	public function test_source_slug_avoids_translations_of_other_posts() {
 		$spanish = self::factory()->post->create( array( 'post_title' => 'Adiós' ) );
-		lang_set_post_language( $spanish, 'es_ES' );
-		lang_create_translation( $spanish, 'en_US', array( 'title' => 'Bye' ) );
+		multilingual_set_post_language( $spanish, 'es_ES' );
+		multilingual_create_translation( $spanish, 'en_US', array( 'title' => 'Bye' ) );
 
 		$english = self::factory()->post->create( array( 'post_title' => 'Bye' ) );
 
@@ -87,34 +87,34 @@ class Test_Lang_Storage extends Lang_TestCase {
 
 	public function test_drafts_get_their_slug_when_published() {
 		$post_id = $this->create_translated_post( array( 'post_status' => 'draft' ) );
-		$this->assertSame( '', lang_get_post_translation( $post_id, 'es_ES' )['slug'] );
+		$this->assertSame( '', multilingual_get_post_translation( $post_id, 'es_ES' )['slug'] );
 
 		wp_publish_post( $post_id );
-		$this->assertSame( 'hola', lang_get_post_translation( $post_id, 'es_ES' )['slug'] );
+		$this->assertSame( 'hola', multilingual_get_post_translation( $post_id, 'es_ES' )['slug'] );
 	}
 
 	public function test_count_posts() {
 		$this->create_translated_post();
 		self::factory()->post->create( array( 'post_status' => 'draft' ) );
 
-		$this->assertSame( 1, lang_count_posts( 'post' )['en_US']['publish'] );
-		$this->assertSame( 1, lang_count_posts( 'post' )['en_US']['draft'] );
-		$this->assertSame( 1, lang_count_posts( 'post' )['es_ES']['publish'] );
+		$this->assertSame( 1, multilingual_count_posts( 'post' )['en_US']['publish'] );
+		$this->assertSame( 1, multilingual_count_posts( 'post' )['en_US']['draft'] );
+		$this->assertSame( 1, multilingual_count_posts( 'post' )['es_ES']['publish'] );
 
 		$this->create_translated_post();
-		$this->assertSame( 2, lang_count_posts( 'post' )['es_ES']['publish'], 'The cache is cleared.' );
+		$this->assertSame( 2, multilingual_count_posts( 'post' )['es_ES']['publish'], 'The cache is cleared.' );
 	}
 
 	public function test_missing_posts_are_indexed_in_batches() {
 		$ids   = self::factory()->post->create_many( 2 );
 		$ids[] = $this->create_translated_post();
-		lang_empty_index();
+		multilingual_empty_index();
 
-		$this->assertFalse( lang_is_index_complete() );
-		$this->assertSame( 2, lang_index_missing_posts( 2 ) );
-		$this->assertFalse( lang_is_index_complete() );
-		$this->assertSame( 1, lang_index_missing_posts( 2 ) );
-		$this->assertTrue( lang_is_index_complete() );
+		$this->assertFalse( multilingual_is_index_complete() );
+		$this->assertSame( 2, multilingual_index_missing_posts( 2 ) );
+		$this->assertFalse( multilingual_is_index_complete() );
+		$this->assertSame( 1, multilingual_index_missing_posts( 2 ) );
+		$this->assertTrue( multilingual_is_index_complete() );
 		$this->assertSame( array( 'en_US', 'es_ES' ), array_keys( $this->get_rows( $ids[2] ) ) );
 	}
 
@@ -122,17 +122,17 @@ class Test_Lang_Storage extends Lang_TestCase {
 		$old = self::factory()->post->create();
 
 		update_option( 'WPLANG', 'es_ES' );
-		$this->assertSame( 'en_US', lang_get_default_language() );
+		$this->assertSame( 'en_US', multilingual_get_default_language() );
 
-		update_option( 'lang_default_language', 'es_ES' );
+		update_option( 'multilingual_default_language', 'es_ES' );
 		$new = self::factory()->post->create();
 
-		$this->assertSame( array( 'es_ES', 'ca', 'en_US' ), lang_get_languages(), 'The previous default is still a language.' );
-		$this->assertSame( 'en_US', lang_get_post_language( $old ) );
-		$this->assertSame( 'es_ES', lang_get_post_language( $new ) );
+		$this->assertSame( array( 'es_ES', 'ca', 'en_US' ), multilingual_get_languages(), 'The previous default is still a language.' );
+		$this->assertSame( 'en_US', multilingual_get_post_language( $old ) );
+		$this->assertSame( 'es_ES', multilingual_get_post_language( $new ) );
 
-		update_option( 'lang_default_language', 'nope' );
-		$this->assertSame( 'es_ES', lang_get_default_language() );
+		update_option( 'multilingual_default_language', 'nope' );
+		$this->assertSame( 'es_ES', multilingual_get_default_language() );
 	}
 
 	public function test_posts_changed_without_the_plugin_are_indexed_again() {
@@ -143,13 +143,13 @@ class Test_Lang_Storage extends Lang_TestCase {
 
 		$wpdb->update( $wpdb->posts, array( 'post_status' => 'private' ), array( 'ID' => $changed ) );
 		clean_post_cache( $changed );
-		lang_activate();
+		multilingual_activate();
 
 		$this->assertSame( array(), $this->get_rows( $changed ), 'Not listed as published.' );
 		$this->assertCount( 2, $this->get_rows( $unchanged ) );
-		$this->assertFalse( lang_is_index_complete() );
+		$this->assertFalse( multilingual_is_index_complete() );
 
-		lang_index_missing_posts();
+		multilingual_index_missing_posts();
 		$this->assertSame( 'private', $this->get_rows( $changed )['es_ES']->post_status );
 	}
 
@@ -158,14 +158,14 @@ class Test_Lang_Storage extends Lang_TestCase {
 		$post_id = self::factory()->post->create(
 			array(
 				'post_title'   => 'Hello',
-				'post_content' => wp_slash( lang_merge_content( $content, str_replace( 'One', 'Uno', $content ), 'en_US', 'es_ES' ) ),
+				'post_content' => wp_slash( multilingual_merge_content( $content, str_replace( 'One', 'Uno', $content ), 'en_US', 'es_ES' ) ),
 			)
 		);
 
 		$this->assertSame( 'hello', $this->get_rows( $post_id )['es_ES']->slug, 'The slug of the source.' );
-		$this->assertSame( '', lang_get_post_translation( $post_id, 'es_ES' )['slug'], 'Not stored.' );
+		$this->assertSame( '', multilingual_get_post_translation( $post_id, 'es_ES' )['slug'], 'Not stored.' );
 
-		update_post_meta( $post_id, lang_get_meta_key( 'post_title', 'es_ES' ), 'Hola' );
+		update_post_meta( $post_id, multilingual_get_meta_key( 'post_title', 'es_ES' ), 'Hola' );
 		$this->assertSame( 'hola', $this->get_rows( $post_id )['es_ES']->slug );
 	}
 
@@ -198,11 +198,11 @@ class Test_Lang_Storage extends Lang_TestCase {
 		$args               = array( 'lang' => 'en_US' );
 
 		new WP_Query( $args );
-		$this->assertFalse( lang_is_index_complete() );
+		$this->assertFalse( multilingual_is_index_complete() );
 		$this->assertSame( array(), $this->get_rows( $post_id ), 'Not indexed yet.' );
 
 		// The new table is temporary in the tests, and MySQL cannot read it twice in the query of an incomplete index.
-		lang_index_missing_posts();
+		multilingual_index_missing_posts();
 		$this->assertCount( 2, $this->get_rows( $post_id ) );
 		$this->assertSame( array( $post_id ), wp_list_pluck( ( new WP_Query( $args ) )->posts, 'ID' ) );
 

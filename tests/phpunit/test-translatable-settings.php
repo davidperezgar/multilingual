@@ -2,21 +2,21 @@
 /**
  * Tests for settings with a value per language.
  *
- * @package Lang
+ * @package Multilingual
  */
 
-class Test_Lang_Translatable_Settings extends Lang_TestCase {
+class Test_Multilingual_Translatable_Settings extends Multilingual_TestCase {
 
 	public function set_up() {
 		parent::set_up();
 
 		update_option( 'blogname', 'My site' );
-		lang_update_setting_translation( 'blogname', 'es_ES', "L'espacio & más" );
+		multilingual_update_setting_translation( 'blogname', 'es_ES', "L'espacio & más" );
 	}
 
 	public function tear_down() {
 		unregister_setting( 'tests', 'tests_notice' );
-		lang_translatable_settings_registry( 'tests_notice', 'tests', false );
+		multilingual_translatable_settings_registry( 'tests_notice', 'tests', false );
 		$_POST    = array();
 		$_REQUEST = array();
 
@@ -24,9 +24,9 @@ class Test_Lang_Translatable_Settings extends Lang_TestCase {
 	}
 
 	private function get_option_in( $option, $locale ) {
-		lang_switch_language( $locale );
+		multilingual_switch_language( $locale );
 		$value = get_option( $option );
-		lang_restore_language();
+		multilingual_restore_language();
 
 		return $value;
 	}
@@ -36,35 +36,35 @@ class Test_Lang_Translatable_Settings extends Lang_TestCase {
 		$this->assertSame( 'L&#039;espacio &amp; más', $this->get_option_in( 'blogname', 'es_ES' ), 'Sanitized like the option.' );
 		$this->assertSame( 'My site', $this->get_option_in( 'blogname', 'ca' ), 'Without a translation.' );
 
-		lang_update_setting_translation( 'blogname', 'es_ES', '' );
+		multilingual_update_setting_translation( 'blogname', 'es_ES', '' );
 		$this->assertSame( 'My site', $this->get_option_in( 'blogname', 'es_ES' ) );
 	}
 
 	public function test_invalid() {
-		$this->assertWPError( lang_update_setting_translation( 'siteurl', 'es_ES', 'x' ) );
-		$this->assertWPError( lang_update_setting_translation( 'blogname', 'en_US', 'x' ) );
-		$this->assertWPError( lang_update_setting_translation( 'blogname', 'fr_FR', 'x' ) );
+		$this->assertWPError( multilingual_update_setting_translation( 'siteurl', 'es_ES', 'x' ) );
+		$this->assertWPError( multilingual_update_setting_translation( 'blogname', 'en_US', 'x' ) );
+		$this->assertWPError( multilingual_update_setting_translation( 'blogname', 'fr_FR', 'x' ) );
 	}
 
 	public function test_registered_setting() {
 		update_option( 'tests_notice', array( 'text' => 'Hi' ) );
-		$this->assertWPError( lang_update_setting_translation( 'tests_notice', 'es_ES', 'x' ) );
+		$this->assertWPError( multilingual_update_setting_translation( 'tests_notice', 'es_ES', 'x' ) );
 
 		register_setting( 'tests', 'tests_notice', array( 'translatable' => true ) );
-		lang_update_setting_translation( 'tests_notice', 'es_ES', array( 'text' => 'Hola' ) );
+		multilingual_update_setting_translation( 'tests_notice', 'es_ES', array( 'text' => 'Hola' ) );
 
 		$this->assertSame( array( 'text' => 'Hola' ), $this->get_option_in( 'tests_notice', 'es_ES' ) );
 		$this->assertSame( array( 'text' => 'Hi' ), $this->get_option_in( 'tests_notice', 'en_US' ) );
 	}
 
 	public function test_default_language_change() {
-		update_option( 'lang_default_language', 'es_ES' );
+		update_option( 'multilingual_default_language', 'es_ES' );
 
 		$this->assertSame( 'L&#039;espacio &amp; más', get_option( 'blogname' ) );
 		$this->assertSame( 'My site', $this->get_option_in( 'blogname', 'en_US' ) );
-		$this->assertNull( lang_get_setting_translation( 'blogname', 'es_ES' ) );
+		$this->assertNull( multilingual_get_setting_translation( 'blogname', 'es_ES' ) );
 
-		update_option( 'lang_default_language', 'ca' );
+		update_option( 'multilingual_default_language', 'ca' );
 		$this->assertSame( 'L&#039;espacio &amp; más', get_option( 'blogname' ), 'Without a translation it stays.' );
 	}
 
@@ -72,10 +72,10 @@ class Test_Lang_Translatable_Settings extends Lang_TestCase {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 
 		$_POST = array(
-			'action'        => 'update',
-			'option_page'   => 'general',
-			'_wpnonce'      => wp_create_nonce( 'general-options' ),
-			'lang_settings' => array(
+			'action'                => 'update',
+			'option_page'           => 'general',
+			'_wpnonce'              => wp_create_nonce( 'general-options' ),
+			'multilingual_settings' => array(
 				'blogname' => array(
 					'es_ES' => 'Mi sitio',
 					'ca'    => '',
@@ -85,19 +85,19 @@ class Test_Lang_Translatable_Settings extends Lang_TestCase {
 		);
 		// phpcs:ignore WordPress.Security.NonceVerification -- Created above.
 		$_REQUEST = $_POST;
-		lang_save_setting_translations();
+		multilingual_save_setting_translations();
 
-		$this->assertSame( 'Mi sitio', lang_get_setting_translation( 'blogname', 'es_ES' ) );
-		$this->assertNull( lang_get_setting_translation( 'blogname', 'ca' ) );
-		$this->assertNull( lang_get_setting_translation( 'siteurl', 'es_ES' ) );
+		$this->assertSame( 'Mi sitio', multilingual_get_setting_translation( 'blogname', 'es_ES' ) );
+		$this->assertNull( multilingual_get_setting_translation( 'blogname', 'ca' ) );
+		$this->assertNull( multilingual_get_setting_translation( 'siteurl', 'es_ES' ) );
 
 		ob_start();
-		lang_render_setting_translations( 'blogname' );
+		multilingual_render_setting_translations( 'blogname' );
 		$this->assertStringContainsString( 'value="Mi sitio"', ob_get_clean() );
 	}
 
 	public function test_rest() {
-		$request = new WP_REST_Request( 'POST', '/lang/v1/settings' );
+		$request = new WP_REST_Request( 'POST', '/multilingual/v1/settings' );
 		$request->set_body_params( array( 'translations' => array( 'title' => array( 'ca' => 'El meu lloc' ) ) ) );
 		$this->assertSame( 401, rest_do_request( $request )->get_status() );
 

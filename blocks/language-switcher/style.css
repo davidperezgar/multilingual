@@ -1,4 +1,4 @@
-.wp-block-lang-language-switcher {
+.wp-block-multilingual-language-switcher {
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--wp--style--block-gap, 0.5em);
@@ -7,7 +7,7 @@
 	list-style: none;
 }
 
-.wp-block-lang-language-switcher__item.is-current > a {
+.wp-block-multilingual-language-switcher__item.is-current > a {
 	font-weight: 600;
 	text-decoration: none;
 }

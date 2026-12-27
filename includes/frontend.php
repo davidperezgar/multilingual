@@ -5,7 +5,7 @@
  * The post object always has the source language, so code that reads or saves
  * it is not affected. The translation is applied when a field is displayed.
  *
- * @package Lang
+ * @package Multilingual
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -19,16 +19,16 @@ defined( 'ABSPATH' ) || exit;
  * @param int|WP_Post $post Post ID or object.
  * @return array{title: string, excerpt: string, slug: string}|null Fields, or null to show the source.
  */
-function lang_get_displayed_translation( $post ) {
-	$post = lang_has_language_context() && $post ? get_post( $post ) : null;
+function multilingual_get_displayed_translation( $post ) {
+	$post = multilingual_has_language_context() && $post ? get_post( $post ) : null;
 
-	if ( ! $post || ! lang_is_translatable_post_type( $post->post_type ) ) {
+	if ( ! $post || ! multilingual_is_translatable_post_type( $post->post_type ) ) {
 		return null;
 	}
 
-	$locale = lang_get_displayed_post_language( $post );
+	$locale = multilingual_get_displayed_post_language( $post );
 
-	return lang_get_post_language( $post ) === $locale ? null : lang_get_post_translation( $post, $locale );
+	return multilingual_get_post_language( $post ) === $locale ? null : multilingual_get_post_translation( $post, $locale );
 }
 
 /**
@@ -40,8 +40,8 @@ function lang_get_displayed_translation( $post ) {
  * @param int|WP_Post $post  Post ID or object.
  * @return string
  */
-function lang_filter_title( $title, $post = 0 ) {
-	$translation = lang_get_displayed_translation( $post );
+function multilingual_filter_title( $title, $post = 0 ) {
+	$translation = multilingual_get_displayed_translation( $post );
 
 	if ( ! $translation || '' === $translation['title'] ) {
 		return $title;
@@ -52,8 +52,8 @@ function lang_filter_title( $title, $post = 0 ) {
 
 	return false === $position ? $title : substr_replace( $title, $translation['title'], $position, strlen( $source ) );
 }
-add_filter( 'the_title', 'lang_filter_title', 1, 2 );
-add_filter( 'single_post_title', 'lang_filter_title', 1, 2 );
+add_filter( 'the_title', 'multilingual_filter_title', 1, 2 );
+add_filter( 'single_post_title', 'multilingual_filter_title', 1, 2 );
 
 /**
  * Translates the excerpt of a post.
@@ -68,42 +68,42 @@ add_filter( 'single_post_title', 'lang_filter_title', 1, 2 );
  * @param WP_Post $post    Post.
  * @return string
  */
-function lang_filter_excerpt( $excerpt, $post = null ) {
+function multilingual_filter_excerpt( $excerpt, $post = null ) {
 	$post = get_post( $post );
 
 	if ( ! $post ) {
 		return $excerpt;
 	}
 
-	$translation = lang_get_displayed_translation( $post );
+	$translation = multilingual_get_displayed_translation( $post );
 
 	if ( $translation && $excerpt === $post->post_excerpt ) {
 		$excerpt = $translation['excerpt'];
 	}
 
-	if ( '' === $excerpt && lang_is_multilingual_content( $post->post_content ) ) {
+	if ( '' === $excerpt && multilingual_is_multilingual_content( $post->post_content ) ) {
 		$single               = clone $post;
-		$single->post_content = lang_get_post_content( $post, lang_get_displayed_post_language( $post ) );
+		$single->post_content = multilingual_get_post_content( $post, multilingual_get_displayed_post_language( $post ) );
 		$excerpt              = wp_trim_excerpt( '', $single );
 	}
 
 	return $excerpt;
 }
-add_filter( 'get_the_excerpt', 'lang_filter_excerpt', 5, 2 );
+add_filter( 'get_the_excerpt', 'multilingual_filter_excerpt', 5, 2 );
 
 /**
  * Returns the post being viewed, if it is a translatable singular post.
  *
  * @return WP_Post|null
  */
-function lang_get_queried_translatable_post() {
+function multilingual_get_queried_translatable_post() {
 	if ( ! is_singular() ) {
 		return null;
 	}
 
 	$post = get_queried_object();
 
-	return $post instanceof WP_Post && lang_is_translatable_post_type( $post->post_type ) ? $post : null;
+	return $post instanceof WP_Post && multilingual_is_translatable_post_type( $post->post_type ) ? $post : null;
 }
 
 /**
@@ -113,22 +113,22 @@ function lang_get_queried_translatable_post() {
  *
  * @return string Locale.
  */
-function lang_get_page_language() {
-	$post = lang_get_queried_translatable_post();
+function multilingual_get_page_language() {
+	$post = multilingual_get_queried_translatable_post();
 
-	return $post ? (string) lang_get_displayed_post_language( $post ) : lang_get_current_language();
+	return $post ? (string) multilingual_get_displayed_post_language( $post ) : multilingual_get_current_language();
 }
 
 /**
  * Renders the page with the locale of its content, so theme and plugin
  * strings match it.
  */
-function lang_switch_to_page_locale() {
-	if ( ! lang_has_language_context() ) {
+function multilingual_switch_to_page_locale() {
+	if ( ! multilingual_has_language_context() ) {
 		return;
 	}
 
-	$locale = lang_get_page_language();
+	$locale = multilingual_get_page_language();
 
 	/**
 	 * Filters whether to switch the locale to the language of the page being viewed.
@@ -138,11 +138,11 @@ function lang_switch_to_page_locale() {
 	 * @param bool   $switch Whether to switch. Default true.
 	 * @param string $locale Language of the page.
 	 */
-	if ( $locale && determine_locale() !== $locale && apply_filters( 'lang_switch_locale', true, $locale ) ) {
+	if ( $locale && determine_locale() !== $locale && apply_filters( 'multilingual_switch_locale', true, $locale ) ) {
 		switch_to_locale( $locale );
 	}
 }
-add_action( 'wp', 'lang_switch_to_page_locale' );
+add_action( 'wp', 'multilingual_switch_to_page_locale' );
 
 /**
  * Returns the URLs of a published post in each language that visitors can see.
@@ -152,12 +152,12 @@ add_action( 'wp', 'lang_switch_to_page_locale' );
  * @param WP_Post $post Post.
  * @return array<string, string> URLs keyed by locale. Empty if the post is not published.
  */
-function lang_get_post_alternate_urls( $post ) {
+function multilingual_get_post_alternate_urls( $post ) {
 	$links = array();
 
 	if ( 'publish' === $post->post_status ) {
-		foreach ( lang_get_visible_post_languages( $post ) as $locale ) {
-			$links[ $locale ] = lang_get_post_permalink( $post, $locale );
+		foreach ( multilingual_get_visible_post_languages( $post ) as $locale ) {
+			$links[ $locale ] = multilingual_get_post_permalink( $post, $locale );
 		}
 	}
 
@@ -175,7 +175,7 @@ function lang_get_post_alternate_urls( $post ) {
  *
  * @return array<string, string> URLs keyed by locale, in site language order. Empty with only one.
  */
-function lang_get_alternate_urls() {
+function multilingual_get_alternate_urls() {
 	$links = array();
 
 	if ( is_404() || is_search() || is_preview() || is_feed() || is_paged() ) {
@@ -183,13 +183,13 @@ function lang_get_alternate_urls() {
 	}
 
 	if ( is_singular() ) {
-		$post  = lang_get_queried_translatable_post();
-		$links = $post ? lang_get_post_alternate_urls( $post ) : $links;
-	} elseif ( lang_get_queried_translatable_term() ) {
-		$links = lang_get_term_alternate_urls( lang_get_queried_translatable_term() );
+		$post  = multilingual_get_queried_translatable_post();
+		$links = $post ? multilingual_get_post_alternate_urls( $post ) : $links;
+	} elseif ( multilingual_get_queried_translatable_term() ) {
+		$links = multilingual_get_term_alternate_urls( multilingual_get_queried_translatable_term() );
 	} elseif ( is_home() || is_archive() ) {
-		foreach ( lang_get_languages() as $locale ) {
-			$links[ $locale ] = lang_get_url_for_language( lang_get_current_url(), $locale );
+		foreach ( multilingual_get_languages() as $locale ) {
+			$links[ $locale ] = multilingual_get_url_for_language( multilingual_get_current_url(), $locale );
 		}
 	}
 
@@ -200,7 +200,7 @@ function lang_get_alternate_urls() {
 	 *
 	 * @param array<string, string> $links URLs keyed by locale.
 	 */
-	$links = (array) apply_filters( 'lang_alternate_urls', $links );
+	$links = (array) apply_filters( 'multilingual_alternate_urls', $links );
 
 	return count( $links ) > 1 ? $links : array();
 }
@@ -209,20 +209,20 @@ function lang_get_alternate_urls() {
  * Prints `<link rel="alternate" hreflang>` for each language of the current
  * page, and `x-default` for the default language.
  */
-function lang_print_hreflang_links() {
-	$links = lang_get_alternate_urls();
+function multilingual_print_hreflang_links() {
+	$links = multilingual_get_alternate_urls();
 
 	foreach ( $links as $locale => $url ) {
-		printf( '<link rel="alternate" hreflang="%s" href="%s" />' . "\n", esc_attr( lang_locale_to_tag( $locale ) ), esc_url( $url ) );
+		printf( '<link rel="alternate" hreflang="%s" href="%s" />' . "\n", esc_attr( multilingual_locale_to_tag( $locale ) ), esc_url( $url ) );
 	}
 
-	$default = lang_get_default_language();
+	$default = multilingual_get_default_language();
 
 	if ( isset( $links[ $default ] ) ) {
 		printf( '<link rel="alternate" hreflang="x-default" href="%s" />' . "\n", esc_url( $links[ $default ] ) );
 	}
 }
-add_action( 'wp_head', 'lang_print_hreflang_links' );
+add_action( 'wp_head', 'multilingual_print_hreflang_links' );
 
 /**
  * Sets the `lang` attribute of `<html>` to the language of the page.
@@ -232,11 +232,11 @@ add_action( 'wp_head', 'lang_print_hreflang_links' );
  * @param string $output Attributes for the `<html>` tag.
  * @return string
  */
-function lang_filter_language_attributes( $output ) {
-	if ( ! lang_has_language_context() ) {
+function multilingual_filter_language_attributes( $output ) {
+	if ( ! multilingual_has_language_context() ) {
 		return $output;
 	}
 
-	return preg_replace( '/\blang="[^"]*"/', 'lang="' . esc_attr( lang_locale_to_tag( lang_get_page_language() ) ) . '"', $output );
+	return preg_replace( '/\blang="[^"]*"/', 'lang="' . esc_attr( multilingual_locale_to_tag( multilingual_get_page_language() ) ) . '"', $output );
 }
-add_filter( 'language_attributes', 'lang_filter_language_attributes' );
+add_filter( 'language_attributes', 'multilingual_filter_language_attributes' );

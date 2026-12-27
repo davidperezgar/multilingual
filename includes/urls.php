@@ -13,7 +13,7 @@
  * under every prefix. The permalink of a post has the prefix of the language
  * that it is shown in.
  *
- * The `lang_url_prefix_default` option gives the default language a prefix
+ * The `multilingual_url_prefix_default` option gives the default language a prefix
  * too (`/en/hello-world/`). Old URLs without a prefix keep working, and
  * redirect_canonical() sends singular views to the prefixed permalink.
  *
@@ -29,7 +29,7 @@
  * (`?lang=es-ES`). It works with the other strategies too, for previews and
  * old links, and visitors are redirected to the URL of the strategy.
  *
- * @package Lang
+ * @package Multilingual
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -41,8 +41,8 @@ defined( 'ABSPATH' ) || exit;
  *
  * @return string `directory`, `domain` or `none`.
  */
-function lang_get_url_strategy() {
-	$strategy = get_option( 'lang_url_strategy', 'directory' );
+function multilingual_get_url_strategy() {
+	$strategy = get_option( 'multilingual_url_strategy', 'directory' );
 
 	/**
 	 * Filters the URL strategy.
@@ -51,18 +51,18 @@ function lang_get_url_strategy() {
 	 *
 	 * @param string $strategy `directory`, `domain` or `none`.
 	 */
-	$strategy = (string) apply_filters( 'lang_url_strategy', $strategy );
+	$strategy = (string) apply_filters( 'multilingual_url_strategy', $strategy );
 
-	if ( ! in_array( $strategy, lang_get_url_strategies(), true ) ) {
+	if ( ! in_array( $strategy, multilingual_get_url_strategies(), true ) ) {
 		$strategy = 'directory';
 	}
 
 	// A prefix needs the web server to send every path to WordPress.
-	if ( 'directory' === $strategy && ! lang_permalinks_support_directory() ) {
+	if ( 'directory' === $strategy && ! multilingual_permalinks_support_directory() ) {
 		$strategy = 'none';
 	}
 
-	if ( 'domain' === $strategy && ! lang_get_language_domains() ) {
+	if ( 'domain' === $strategy && ! multilingual_get_language_domains() ) {
 		$strategy = 'none';
 	}
 
@@ -77,7 +77,7 @@ function lang_get_url_strategy() {
  *
  * @return bool
  */
-function lang_permalinks_support_directory() {
+function multilingual_permalinks_support_directory() {
 	$structure = (string) get_option( 'permalink_structure' );
 
 	return '' !== $structure && 0 !== strpos( $structure, '/index.php' );
@@ -90,7 +90,7 @@ function lang_permalinks_support_directory() {
  *
  * @return string[]
  */
-function lang_get_url_strategies() {
+function multilingual_get_url_strategies() {
 	return array( 'directory', 'domain', 'none' );
 }
 
@@ -101,7 +101,7 @@ function lang_get_url_strategies() {
  *
  * @return bool
  */
-function lang_prefix_default_language() {
+function multilingual_prefix_default_language() {
 	/**
 	 * Filters whether the default language has a prefix in URLs.
 	 *
@@ -109,7 +109,7 @@ function lang_prefix_default_language() {
 	 *
 	 * @param bool $prefix Whether to add a prefix. Default false.
 	 */
-	return 'directory' === lang_get_url_strategy() && (bool) apply_filters( 'lang_url_prefix_default', (bool) get_option( 'lang_url_prefix_default', false ) );
+	return 'directory' === multilingual_get_url_strategy() && (bool) apply_filters( 'multilingual_url_prefix_default', (bool) get_option( 'multilingual_url_prefix_default', false ) );
 }
 
 /**
@@ -120,10 +120,10 @@ function lang_prefix_default_language() {
  * @param string $locale Locale.
  * @return bool
  */
-function lang_language_has_prefix( $locale ) {
-	return 'directory' === lang_get_url_strategy()
-		&& lang_is_site_language( $locale )
-		&& ( lang_get_default_language() !== $locale || lang_prefix_default_language() );
+function multilingual_language_has_prefix( $locale ) {
+	return 'directory' === multilingual_get_url_strategy()
+		&& multilingual_is_site_language( $locale )
+		&& ( multilingual_get_default_language() !== $locale || multilingual_prefix_default_language() );
 }
 
 /**
@@ -136,17 +136,17 @@ function lang_language_has_prefix( $locale ) {
  * @param string $locale Locale.
  * @return string
  */
-function lang_get_language_slug( $locale ) {
+function multilingual_get_language_slug( $locale ) {
 	$code = strtok( $locale, '_' );
 	$same = 0;
 
-	foreach ( lang_get_languages() as $language ) {
+	foreach ( multilingual_get_languages() as $language ) {
 		if ( strtok( $language, '_' ) === $code ) {
 			++$same;
 		}
 	}
 
-	$slug = $same > 1 ? strtolower( lang_locale_to_tag( $locale ) ) : $code;
+	$slug = $same > 1 ? strtolower( multilingual_locale_to_tag( $locale ) ) : $code;
 
 	/**
 	 * Filters the URL slug of a language.
@@ -156,7 +156,7 @@ function lang_get_language_slug( $locale ) {
 	 * @param string $slug   Slug.
 	 * @param string $locale Locale.
 	 */
-	return (string) apply_filters( 'lang_language_slug', $slug, $locale );
+	return (string) apply_filters( 'multilingual_language_slug', $slug, $locale );
 }
 
 /**
@@ -166,12 +166,12 @@ function lang_get_language_slug( $locale ) {
  *
  * @return array<string, string> Locales keyed by slug.
  */
-function lang_get_language_slugs() {
+function multilingual_get_language_slugs() {
 	$slugs = array();
 
-	foreach ( lang_get_languages() as $locale ) {
-		if ( lang_language_has_prefix( $locale ) ) {
-			$slugs[ lang_get_language_slug( $locale ) ] = $locale;
+	foreach ( multilingual_get_languages() as $locale ) {
+		if ( multilingual_language_has_prefix( $locale ) ) {
+			$slugs[ multilingual_get_language_slug( $locale ) ] = $locale;
 		}
 	}
 
@@ -185,7 +185,7 @@ function lang_get_language_slugs() {
  *
  * @return string Host, with the port when there is one.
  */
-function lang_get_home_host() {
+function multilingual_get_home_host() {
 	$parts = wp_parse_url( get_option( 'home' ) );
 
 	return strtolower( ( isset( $parts['host'] ) ? $parts['host'] : '' ) . ( isset( $parts['port'] ) ? ':' . $parts['port'] : '' ) );
@@ -199,7 +199,7 @@ function lang_get_home_host() {
  * @param mixed $domain Value, a domain or a URL.
  * @return string Domain, or an empty string when it is not valid.
  */
-function lang_sanitize_domain( $domain ) {
+function multilingual_sanitize_domain( $domain ) {
 	$domain = strtolower( trim( (string) $domain ) );
 
 	if ( false !== strpos( $domain, '//' ) ) {
@@ -221,13 +221,13 @@ function lang_sanitize_domain( $domain ) {
  *
  * @return array<string, string> Domains keyed by locale.
  */
-function lang_get_language_domains() {
-	$option  = get_option( 'lang_domains', array() );
+function multilingual_get_language_domains() {
+	$option  = get_option( 'multilingual_domains', array() );
 	$domains = array();
-	$home    = lang_get_home_host();
+	$home    = multilingual_get_home_host();
 
-	foreach ( array_slice( lang_get_languages(), 1 ) as $locale ) {
-		$domain = is_array( $option ) && isset( $option[ $locale ] ) ? lang_sanitize_domain( $option[ $locale ] ) : '';
+	foreach ( array_slice( multilingual_get_languages(), 1 ) as $locale ) {
+		$domain = is_array( $option ) && isset( $option[ $locale ] ) ? multilingual_sanitize_domain( $option[ $locale ] ) : '';
 
 		if ( '' !== $domain && $home !== $domain && ! in_array( $domain, $domains, true ) ) {
 			$domains[ $locale ] = $domain;
@@ -241,7 +241,7 @@ function lang_get_language_domains() {
 	 *
 	 * @param array<string, string> $domains Domains keyed by locale.
 	 */
-	return (array) apply_filters( 'lang_language_domains', $domains );
+	return (array) apply_filters( 'multilingual_language_domains', $domains );
 }
 
 /**
@@ -251,7 +251,7 @@ function lang_get_language_domains() {
  *
  * @return string
  */
-function lang_get_home_path() {
+function multilingual_get_home_path() {
 	$path = wp_parse_url( get_option( 'home' ), PHP_URL_PATH );
 
 	return trailingslashit( is_string( $path ) ? $path : '' );
@@ -265,8 +265,8 @@ function lang_get_home_path() {
  * @param string $path Path, without the home path and without a leading slash.
  * @return array{0: string, 1: string} Locale (empty when the path has no prefix) and the rest of the path.
  */
-function lang_split_language_prefix( $path ) {
-	$slugs = lang_get_language_slugs();
+function multilingual_split_language_prefix( $path ) {
+	$slugs = multilingual_get_language_slugs();
 
 	if ( preg_match( '#^([^/?]+)(/.*|\?.*)?$#', $path, $matches ) && isset( $slugs[ $matches[1] ] ) ) {
 		return array( $slugs[ $matches[1] ], isset( $matches[2] ) ? ltrim( $matches[2], '/' ) : '' );
@@ -282,16 +282,16 @@ function lang_split_language_prefix( $path ) {
  *
  * @return string Locale, or an empty string when the URL has no language prefix.
  */
-function lang_get_url_language() {
-	$strategy = lang_get_url_strategy();
+function multilingual_get_url_language() {
+	$strategy = multilingual_get_url_strategy();
 
 	if ( 'domain' === $strategy ) {
 		if ( ! isset( $_SERVER['HTTP_HOST'] ) ) {
 			return '';
 		}
 
-		$host   = lang_sanitize_domain( sanitize_text_field( wp_unslash( $_SERVER['HTTP_HOST'] ) ) );
-		$locale = array_search( $host, lang_get_language_domains(), true );
+		$host   = multilingual_sanitize_domain( sanitize_text_field( wp_unslash( $_SERVER['HTTP_HOST'] ) ) );
+		$locale = array_search( $host, multilingual_get_language_domains(), true );
 
 		return is_string( $locale ) ? $locale : '';
 	}
@@ -301,13 +301,13 @@ function lang_get_url_language() {
 	}
 
 	$uri  = (string) wp_parse_url( esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ), PHP_URL_PATH );
-	$home = lang_get_home_path();
+	$home = multilingual_get_home_path();
 
 	if ( 0 !== strpos( trailingslashit( $uri ), $home ) ) {
 		return '';
 	}
 
-	list( $locale ) = lang_split_language_prefix( (string) substr( $uri, strlen( $home ) ) );
+	list( $locale ) = multilingual_split_language_prefix( (string) substr( $uri, strlen( $home ) ) );
 
 	return $locale;
 }
@@ -324,16 +324,16 @@ function lang_get_url_language() {
  * @param string $locale Locale.
  * @return string
  */
-function lang_get_url_for_language( $url, $locale ) {
-	$strategy = lang_get_url_strategy();
+function multilingual_get_url_for_language( $url, $locale ) {
+	$strategy = multilingual_get_url_strategy();
 	$url      = false === strpos( $url, 'lang=' ) ? $url : remove_query_arg( 'lang', $url );
 
 	if ( 'domain' === $strategy ) {
-		return lang_get_url_for_language_domain( $url, $locale );
+		return multilingual_get_url_for_language_domain( $url, $locale );
 	}
 
 	if ( 'directory' !== $strategy ) {
-		return lang_get_default_language() === $locale ? $url : add_query_arg( 'lang', lang_locale_to_tag( $locale ), $url );
+		return multilingual_get_default_language() === $locale ? $url : add_query_arg( 'lang', multilingual_locale_to_tag( $locale ), $url );
 	}
 
 	$home = untrailingslashit( set_url_scheme( get_option( 'home' ), wp_parse_url( $url, PHP_URL_SCHEME ) ) );
@@ -349,9 +349,9 @@ function lang_get_url_for_language( $url, $locale ) {
 		return $url;
 	}
 
-	list( , $path ) = lang_split_language_prefix( ltrim( $rest, '/' ) );
+	list( , $path ) = multilingual_split_language_prefix( ltrim( $rest, '/' ) );
 
-	$prefix = lang_language_has_prefix( $locale ) ? '/' . lang_get_language_slug( $locale ) : '';
+	$prefix = multilingual_language_has_prefix( $locale ) ? '/' . multilingual_get_language_slug( $locale ) : '';
 
 	if ( '' === $path ) {
 		// The home page of a language ends with a slash, like the site home.
@@ -372,15 +372,15 @@ function lang_get_url_for_language( $url, $locale ) {
  * @param string $locale Locale.
  * @return string
  */
-function lang_get_url_for_language_domain( $url, $locale ) {
+function multilingual_get_url_for_language_domain( $url, $locale ) {
 	$parts = wp_parse_url( $url );
 
 	if ( empty( $parts['host'] ) ) {
 		return $url;
 	}
 
-	$domains = lang_get_language_domains();
-	$home    = lang_get_home_host();
+	$domains = multilingual_get_language_domains();
+	$home    = multilingual_get_home_host();
 	$current = strtolower( $parts['host'] . ( isset( $parts['port'] ) ? ':' . $parts['port'] : '' ) );
 
 	if ( $current !== $home && ! in_array( $current, $domains, true ) ) {
@@ -406,15 +406,15 @@ function lang_get_url_for_language_domain( $url, $locale ) {
  *
  * @return string
  */
-function lang_get_current_url() {
-	$host = isset( $_SERVER['HTTP_HOST'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_HOST'] ) ) : lang_get_home_host();
+function multilingual_get_current_url() {
+	$host = isset( $_SERVER['HTTP_HOST'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_HOST'] ) ) : multilingual_get_home_host();
 	$uri  = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '/';
 
 	return set_url_scheme( 'http://' . $host . $uri );
 }
 
 /**
- * Adds the language to home_url(): the one of the URL, or the one set with lang_switch_language().
+ * Adds the language to home_url(): the one of the URL, or the one set with multilingual_switch_language().
  *
  * WP::parse_request() strips the home path from the request, so this is what
  * routes `/es/…` to the same rewrite rules as `/…`. The `lang` parameter is
@@ -426,18 +426,18 @@ function lang_get_current_url() {
  * @param string $path Path relative to the home URL.
  * @return string
  */
-function lang_filter_home_url( $url, $path ) {
-	$strategy = lang_get_url_strategy();
+function multilingual_filter_home_url( $url, $path ) {
+	$strategy = multilingual_get_url_strategy();
 
-	if ( 'none' === $strategy || ! lang_has_language_context() ) {
+	if ( 'none' === $strategy || ! multilingual_has_language_context() ) {
 		return $url;
 	}
 
-	$stack  = lang_language_stack();
-	$locale = $stack ? end( $stack ) : lang_get_url_language();
+	$stack  = multilingual_language_stack();
+	$locale = $stack ? end( $stack ) : multilingual_get_url_language();
 
-	if ( '' === $locale && lang_prefix_default_language() ) {
-		$locale = lang_get_default_language();
+	if ( '' === $locale && multilingual_prefix_default_language() ) {
+		$locale = multilingual_get_default_language();
 	}
 
 	if ( '' === $locale ) {
@@ -450,9 +450,9 @@ function lang_filter_home_url( $url, $path ) {
 		return $url;
 	}
 
-	return lang_get_url_for_language( $url, $locale );
+	return multilingual_get_url_for_language( $url, $locale );
 }
-add_filter( 'home_url', 'lang_filter_home_url', 10, 2 );
+add_filter( 'home_url', 'multilingual_filter_home_url', 10, 2 );
 
 /**
  * Adds the current language to the links of archives.
@@ -462,15 +462,15 @@ add_filter( 'home_url', 'lang_filter_home_url', 10, 2 );
  * @param string $url URL.
  * @return string
  */
-function lang_filter_archive_link( $url ) {
-	return lang_has_language_context() ? lang_get_url_for_language( $url, lang_get_current_language() ) : $url;
+function multilingual_filter_archive_link( $url ) {
+	return multilingual_has_language_context() ? multilingual_get_url_for_language( $url, multilingual_get_current_language() ) : $url;
 }
-add_filter( 'term_link', 'lang_filter_archive_link' );
-add_filter( 'author_link', 'lang_filter_archive_link' );
-add_filter( 'post_type_archive_link', 'lang_filter_archive_link' );
-add_filter( 'year_link', 'lang_filter_archive_link' );
-add_filter( 'month_link', 'lang_filter_archive_link' );
-add_filter( 'day_link', 'lang_filter_archive_link' );
+add_filter( 'term_link', 'multilingual_filter_archive_link' );
+add_filter( 'author_link', 'multilingual_filter_archive_link' );
+add_filter( 'post_type_archive_link', 'multilingual_filter_archive_link' );
+add_filter( 'year_link', 'multilingual_filter_archive_link' );
+add_filter( 'month_link', 'multilingual_filter_archive_link' );
+add_filter( 'day_link', 'multilingual_filter_archive_link' );
 
 /**
  * Loads the interface translations of the language in the URL on the front end.
@@ -483,17 +483,17 @@ add_filter( 'day_link', 'lang_filter_archive_link' );
  * @param string $locale Locale.
  * @return string
  */
-function lang_filter_locale( $locale ) {
-	if ( ! lang_has_language_context() || wp_doing_ajax() ) {
+function multilingual_filter_locale( $locale ) {
+	if ( ! multilingual_has_language_context() || wp_doing_ajax() ) {
 		return $locale;
 	}
 
-	$requested = lang_get_requested_language();
+	$requested = multilingual_get_requested_language();
 
-	// Documented in lang_switch_to_page_locale().
-	return '' !== $requested && apply_filters( 'lang_switch_locale', true, $requested ) ? $requested : $locale;
+	// Documented in multilingual_switch_to_page_locale().
+	return '' !== $requested && apply_filters( 'multilingual_switch_locale', true, $requested ) ? $requested : $locale;
 }
-add_filter( 'locale', 'lang_filter_locale' );
+add_filter( 'locale', 'multilingual_filter_locale' );
 
 /**
  * Returns where to redirect a page requested in a language that it does not have.
@@ -506,22 +506,22 @@ add_filter( 'locale', 'lang_filter_locale' );
  *
  * @return string|null URL, or null when there is nothing to redirect.
  */
-function lang_get_language_redirect_url() {
-	if ( ! lang_has_language_context() || is_preview() || is_robots() || is_favicon() || get_query_var( 'sitemap' ) ) {
+function multilingual_get_language_redirect_url() {
+	if ( ! multilingual_has_language_context() || is_preview() || is_robots() || is_favicon() || get_query_var( 'sitemap' ) ) {
 		return null;
 	}
 
 	if ( is_404() ) {
-		return lang_get_not_found_redirect_url();
+		return multilingual_get_not_found_redirect_url();
 	}
 
-	if ( 'none' === lang_get_url_strategy() ) {
+	if ( 'none' === multilingual_get_url_strategy() ) {
 		return null;
 	}
 
-	$locale = lang_get_current_language();
-	$post   = lang_get_queried_translatable_post();
-	$term   = lang_get_queried_translatable_term();
+	$locale = multilingual_get_current_language();
+	$post   = multilingual_get_queried_translatable_post();
+	$term   = multilingual_get_queried_translatable_term();
 
 	// The front page exists in every language, translated or not.
 	if ( $post && ! is_front_page() ) {
@@ -530,20 +530,20 @@ function lang_get_language_redirect_url() {
 			return null;
 		}
 
-		$locale = lang_get_displayed_post_language( $post );
+		$locale = multilingual_get_displayed_post_language( $post );
 	}
 
-	$current = lang_get_current_url();
-	$url     = lang_get_url_for_language( $current, $locale );
+	$current = multilingual_get_current_url();
+	$url     = multilingual_get_url_for_language( $current, $locale );
 
 	// The source slug under another language: `/es/hello/` goes to `/es/hola/`.
 	if ( $post && ! is_front_page() ) {
 		$permalink = get_permalink( $post );
-		$source    = lang_get_url_for_language( lang_get_post_permalink( $post, lang_get_post_language( $post ) ), $locale );
+		$source    = multilingual_get_url_for_language( multilingual_get_post_permalink( $post, multilingual_get_post_language( $post ) ), $locale );
 
 	} elseif ( $term ) {
-		$permalink = lang_get_term_permalink( $term, $locale );
-		$source    = lang_get_url_for_language( lang_get_term_permalink( $term, lang_get_term_language( $term ) ), $locale );
+		$permalink = multilingual_get_term_permalink( $term, $locale );
+		$source    = multilingual_get_url_for_language( multilingual_get_term_permalink( $term, multilingual_get_term_language( $term ) ), $locale );
 	}
 
 	if ( isset( $permalink, $source ) && $source !== $permalink && 0 === strpos( $url, $source ) ) {
@@ -560,32 +560,32 @@ function lang_get_language_redirect_url() {
  *
  * @return string|null URL, or null when no other language has it.
  */
-function lang_get_not_found_redirect_url() {
+function multilingual_get_not_found_redirect_url() {
 	global $wp;
 
 	$name      = isset( $wp->query_vars['name'] ) ? (string) $wp->query_vars['name'] : '';
 	$post_type = isset( $wp->query_vars['post_type'] ) && is_string( $wp->query_vars['post_type'] ) ? $wp->query_vars['post_type'] : 'post';
 	$searches  = array();
 
-	if ( '' !== $name && lang_is_translatable_post_type( $post_type ) ) {
+	if ( '' !== $name && multilingual_is_translatable_post_type( $post_type ) ) {
 		$searches[ $post_type ] = $name;
 	}
 
-	if ( 'post' === $post_type && lang_is_translatable_post_type( 'page' ) ) {
+	if ( 'post' === $post_type && multilingual_is_translatable_post_type( 'page' ) ) {
 		$searches['page'] = (string) $wp->request;
 	}
 
-	foreach ( array_diff( lang_get_languages(), array( lang_get_current_language() ) ) as $locale ) {
+	foreach ( array_diff( multilingual_get_languages(), array( multilingual_get_current_language() ) ) as $locale ) {
 		foreach ( array_filter( $searches ) as $type => $path ) {
-			$post = lang_get_post_by_path( $path, $locale, $type );
+			$post = multilingual_get_post_by_path( $path, $locale, $type );
 
 			if ( $post && 'publish' === $post->post_status ) {
-				return lang_get_post_permalink( $post, $locale );
+				return multilingual_get_post_permalink( $post, $locale );
 			}
 		}
 	}
 
-	return lang_get_not_found_term_url();
+	return multilingual_get_not_found_term_url();
 }
 
 /**
@@ -595,18 +595,18 @@ function lang_get_not_found_redirect_url() {
  *
  * @since n.e.x.t
  */
-function lang_redirect_to_language_url() {
+function multilingual_redirect_to_language_url() {
 	if ( ! isset( $_SERVER['REQUEST_METHOD'] ) || ! in_array( $_SERVER['REQUEST_METHOD'], array( 'GET', 'HEAD' ), true ) ) {
 		return;
 	}
 
-	$url = lang_get_language_redirect_url();
+	$url = multilingual_get_language_redirect_url();
 
-	if ( $url && wp_safe_redirect( $url, 302, 'Lang' ) ) {
+	if ( $url && wp_safe_redirect( $url, 302, 'Multilingual' ) ) {
 		exit;
 	}
 }
-add_action( 'template_redirect', 'lang_redirect_to_language_url', 9 );
+add_action( 'template_redirect', 'multilingual_redirect_to_language_url', 9 );
 
 /**
  * Allows safe redirects to the language domains.
@@ -616,17 +616,17 @@ add_action( 'template_redirect', 'lang_redirect_to_language_url', 9 );
  * @param string[] $hosts Allowed hosts.
  * @return string[]
  */
-function lang_allowed_redirect_hosts( $hosts ) {
-	if ( 'domain' !== lang_get_url_strategy() ) {
+function multilingual_allowed_redirect_hosts( $hosts ) {
+	if ( 'domain' !== multilingual_get_url_strategy() ) {
 		return $hosts;
 	}
 
 	// On a language domain, home_url() is that domain, so the site address
 	// has to be added too.
-	foreach ( array_merge( array( lang_get_home_host() ), lang_get_language_domains() ) as $domain ) {
+	foreach ( array_merge( array( multilingual_get_home_host() ), multilingual_get_language_domains() ) as $domain ) {
 		$hosts[] = (string) strtok( $domain, ':' );
 	}
 
 	return array_values( array_unique( $hosts ) );
 }
-add_filter( 'allowed_redirect_hosts', 'lang_allowed_redirect_hosts' );
+add_filter( 'allowed_redirect_hosts', 'multilingual_allowed_redirect_hosts' );

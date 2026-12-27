@@ -4,11 +4,11 @@
  *
  * The languages of the content are a setting of their own, apart from the
  * language of the site (`WPLANG`), which is the one of the admin and the theme
- * strings. The `lang_default_language` option starts as the site language.
- * Additional content languages are stored in the `lang_languages` option as a
+ * strings. The `multilingual_default_language` option starts as the site language.
+ * Additional content languages are stored in the `multilingual_languages` option as a
  * list of WordPress locales.
  *
- * @package Lang
+ * @package Multilingual
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -19,7 +19,7 @@ defined( 'ABSPATH' ) || exit;
  * @param mixed $locale Value to check.
  * @return bool
  */
-function lang_is_valid_locale( $locale ) {
+function multilingual_is_valid_locale( $locale ) {
 	return is_string( $locale ) && 1 === preg_match( '/^[a-z]{2,3}(?:_[A-Z]{2})?(?:_[a-z0-9]+)?$/', $locale );
 }
 
@@ -30,15 +30,15 @@ function lang_is_valid_locale( $locale ) {
  *
  * @return string Locale.
  */
-function lang_get_default_language() {
-	$locale = get_option( 'lang_default_language' );
+function multilingual_get_default_language() {
+	$locale = get_option( 'multilingual_default_language' );
 
-	if ( ! lang_is_valid_locale( $locale ) ) {
+	if ( ! multilingual_is_valid_locale( $locale ) ) {
 		// The option and not get_locale(), which can be the language of the user.
 		$locale = get_option( 'WPLANG' );
 	}
 
-	if ( ! lang_is_valid_locale( $locale ) ) {
+	if ( ! multilingual_is_valid_locale( $locale ) ) {
 		$locale = 'en_US';
 	}
 
@@ -47,7 +47,7 @@ function lang_get_default_language() {
 	 *
 	 * @param string $locale Locale.
 	 */
-	return (string) apply_filters( 'lang_default_language', $locale );
+	return (string) apply_filters( 'multilingual_default_language', $locale );
 }
 
 /**
@@ -55,17 +55,17 @@ function lang_get_default_language() {
  *
  * @return string[] Locales.
  */
-function lang_get_languages() {
-	$additional = get_option( 'lang_languages', array() );
-	$languages  = array_merge( array( lang_get_default_language() ), is_array( $additional ) ? $additional : array() );
-	$languages  = array_values( array_unique( array_filter( $languages, 'lang_is_valid_locale' ) ) );
+function multilingual_get_languages() {
+	$additional = get_option( 'multilingual_languages', array() );
+	$languages  = array_merge( array( multilingual_get_default_language() ), is_array( $additional ) ? $additional : array() );
+	$languages  = array_values( array_unique( array_filter( $languages, 'multilingual_is_valid_locale' ) ) );
 
 	/**
 	 * Filters the content languages of the site.
 	 *
 	 * @param string[] $languages Locales, the default language first.
 	 */
-	return (array) apply_filters( 'lang_languages', $languages );
+	return (array) apply_filters( 'multilingual_languages', $languages );
 }
 
 /**
@@ -74,8 +74,8 @@ function lang_get_languages() {
  * @param string $locale Locale.
  * @return bool
  */
-function lang_is_site_language( $locale ) {
-	return in_array( $locale, lang_get_languages(), true );
+function multilingual_is_site_language( $locale ) {
+	return in_array( $locale, multilingual_get_languages(), true );
 }
 
 /**
@@ -86,7 +86,7 @@ function lang_is_site_language( $locale ) {
  * @param string $locale Locale.
  * @return string
  */
-function lang_locale_to_tag( $locale ) {
+function multilingual_locale_to_tag( $locale ) {
 	return str_replace( '_', '-', $locale );
 }
 
@@ -96,7 +96,7 @@ function lang_locale_to_tag( $locale ) {
  * @param string $locale Locale.
  * @return string
  */
-function lang_get_language_name( $locale ) {
+function multilingual_get_language_name( $locale ) {
 	if ( 'en_US' === $locale ) {
 		return 'English (United States)';
 	}

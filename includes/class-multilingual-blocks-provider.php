@@ -2,7 +2,7 @@
 /**
  * Translations in post meta and in the blocks of the content.
  *
- * @package Lang
+ * @package Multilingual
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
  *
  * @since n.e.x.t
  */
-class Lang_Blocks_Provider extends Lang_Provider {
+class Multilingual_Blocks_Provider extends Multilingual_Provider {
 
 	/**
 	 * Returns the name of the provider.
@@ -44,7 +44,7 @@ class Lang_Blocks_Provider extends Lang_Provider {
 	 * @return string[] Locales.
 	 */
 	protected function get_content_languages( WP_Post $post ) {
-		return lang_get_content_languages( $post->post_content );
+		return multilingual_get_content_languages( $post->post_content );
 	}
 
 	/**
@@ -57,7 +57,7 @@ class Lang_Blocks_Provider extends Lang_Provider {
 		$translations = array_fill_keys( $this->get_content_languages( $post ), array() );
 
 		foreach ( (array) get_post_meta( $post->ID ) as $meta_key => $values ) {
-			$parsed = lang_parse_field_meta_key( $meta_key );
+			$parsed = multilingual_parse_field_meta_key( $meta_key );
 
 			if ( $parsed && '' !== (string) $values[0] ) {
 				$translations[ $parsed['locale'] ][ $parsed['field'] ] = (string) $values[0];
@@ -75,7 +75,7 @@ class Lang_Blocks_Provider extends Lang_Provider {
 	 * @return string
 	 */
 	public function get_content( WP_Post $post, $locale ) {
-		return lang_get_content_in_language( $post->post_content, $locale, lang_get_post_language( $post ) );
+		return multilingual_get_content_in_language( $post->post_content, $locale, multilingual_get_post_language( $post ) );
 	}
 
 	/**
@@ -96,9 +96,9 @@ class Lang_Blocks_Provider extends Lang_Provider {
 			}
 		}
 
-		foreach ( lang_get_translatable_fields() as $field => $post_field ) {
+		foreach ( multilingual_get_translatable_fields() as $field => $post_field ) {
 			if ( isset( $data[ $field ] ) ) {
-				update_post_meta( $post->ID, lang_get_meta_key( $post_field, $locale ), wp_slash( (string) $data[ $field ] ) );
+				update_post_meta( $post->ID, multilingual_get_meta_key( $post_field, $locale ), wp_slash( (string) $data[ $field ] ) );
 			}
 		}
 
@@ -116,7 +116,7 @@ class Lang_Blocks_Provider extends Lang_Provider {
 	 * @return true|WP_Error
 	 */
 	protected function update_content( WP_Post $post, $locale, $content ) {
-		$merged = lang_merge_content( $post->post_content, $content, lang_get_post_language( $post ), $locale );
+		$merged = multilingual_merge_content( $post->post_content, $content, multilingual_get_post_language( $post ), $locale );
 
 		return is_wp_error( $merged ) ? $merged : $this->save_post_content( $post, $merged );
 	}
@@ -129,14 +129,14 @@ class Lang_Blocks_Provider extends Lang_Provider {
 	 * @return true|WP_Error
 	 */
 	public function delete( WP_Post $post, $locale ) {
-		$result = $this->save_post_content( $post, lang_remove_content_translation( $post->post_content, $locale, lang_get_post_language( $post ) ) );
+		$result = $this->save_post_content( $post, multilingual_remove_content_translation( $post->post_content, $locale, multilingual_get_post_language( $post ) ) );
 
 		if ( is_wp_error( $result ) ) {
 			return $result;
 		}
 
-		foreach ( lang_get_translatable_fields() as $post_field ) {
-			delete_post_meta( $post->ID, lang_get_meta_key( $post_field, $locale ) );
+		foreach ( multilingual_get_translatable_fields() as $post_field ) {
+			delete_post_meta( $post->ID, multilingual_get_meta_key( $post_field, $locale ) );
 		}
 
 		return true;

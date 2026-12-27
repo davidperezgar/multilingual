@@ -2,10 +2,10 @@
 /**
  * Tests for translations that are drafts.
  *
- * @package Lang
+ * @package Multilingual
  */
 
-class Test_Lang_Status extends Lang_TestCase {
+class Test_Multilingual_Status extends Multilingual_TestCase {
 
 	const CONTENT = "<!-- wp:paragraph -->\n<p>One</p>\n<!-- /wp:paragraph -->";
 
@@ -37,10 +37,10 @@ class Test_Lang_Status extends Lang_TestCase {
 		$post_id = $this->create_draft();
 
 		$this->assertSame( 'publish', get_post_status( $post_id ) );
-		$this->assertSame( 'draft', lang_get_translation_status( $post_id, 'es_ES' ) );
-		$this->assertSame( 'publish', lang_get_translation_status( $post_id, 'en_US' ) );
+		$this->assertSame( 'draft', multilingual_get_translation_status( $post_id, 'es_ES' ) );
+		$this->assertSame( 'publish', multilingual_get_translation_status( $post_id, 'en_US' ) );
 		$this->assertSame( 'draft', $this->get_rows( $post_id )['es_ES']->post_status );
-		$this->assertSame( array( 'en_US' ), lang_get_visible_post_languages( $post_id ) );
+		$this->assertSame( array( 'en_US' ), multilingual_get_visible_post_languages( $post_id ) );
 		$this->assertSame( array(), $this->query( array( 'lang' => 'es_ES' ) ) );
 		$this->assertSame( array(), $this->query( array( 'lang' => 'es_ES,ca' ) ) );
 		$this->assertSame( array( $post_id ), $this->query( array( 'lang' => 'es_ES,en_US' ) ) );
@@ -75,7 +75,7 @@ class Test_Lang_Status extends Lang_TestCase {
 			)
 		);
 
-		$link = lang_get_translation_preview_link( $post_id, 'es_ES' );
+		$link = multilingual_get_translation_preview_link( $post_id, 'es_ES' );
 
 		$this->go_to( $link );
 		$this->assertSame( 'Hello', get_the_title( $post_id ) );
@@ -89,13 +89,13 @@ class Test_Lang_Status extends Lang_TestCase {
 	public function test_publishing_a_translation() {
 		$post_id = $this->create_draft();
 
-		$this->assertTrue( lang_update_translation( $post_id, 'es_ES', array( 'status' => 'publish' ) ) );
+		$this->assertTrue( multilingual_update_translation( $post_id, 'es_ES', array( 'status' => 'publish' ) ) );
 		$this->assertSame( 'publish', $this->get_rows( $post_id )['es_ES']->post_status );
 		$this->assertSame( array( $post_id ), $this->query( array( 'lang' => 'es_ES' ) ) );
 
-		lang_set_translation_status( $post_id, 'es_ES', 'draft' );
+		multilingual_set_translation_status( $post_id, 'es_ES', 'draft' );
 		$this->assertSame( array(), $this->query( array( 'lang' => 'es_ES' ) ) );
-		$this->assertWPError( lang_set_translation_status( $post_id, 'en_US', 'draft' ) );
+		$this->assertWPError( multilingual_set_translation_status( $post_id, 'en_US', 'draft' ) );
 	}
 
 	public function test_post_that_is_not_public_has_one_status() {
@@ -113,7 +113,7 @@ class Test_Lang_Status extends Lang_TestCase {
 	public function test_reactivation_keeps_drafts_in_the_index() {
 		$post_id = $this->create_draft();
 
-		lang_delete_outdated_index_rows();
+		multilingual_delete_outdated_index_rows();
 
 		$this->assertCount( 2, $this->get_rows( $post_id ) );
 	}
@@ -124,7 +124,7 @@ class Test_Lang_Status extends Lang_TestCase {
 		$data    = rest_do_request( $request )->get_data();
 
 		$this->assertSame( array( 'en_US' ), array_keys( (array) $data['translations'] ) );
-		$this->assertArrayNotHasKey( '_lang_es_ES_post_title', $data['meta'] );
+		$this->assertArrayNotHasKey( '_multilingual_es_ES_post_title', $data['meta'] );
 		$this->assertStringNotContainsString( 'Uno', wp_json_encode( $data ) );
 
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
@@ -137,8 +137,8 @@ class Test_Lang_Status extends Lang_TestCase {
 	public function test_deleting_a_translation_forgets_the_draft() {
 		$post_id = $this->create_draft();
 
-		lang_delete_translation( $post_id, 'es_ES' );
+		multilingual_delete_translation( $post_id, 'es_ES' );
 
-		$this->assertSame( '', get_post_meta( $post_id, '_lang_es_ES_post_status', true ) );
+		$this->assertSame( '', get_post_meta( $post_id, '_multilingual_es_ES_post_status', true ) );
 	}
 }

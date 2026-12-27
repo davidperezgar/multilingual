@@ -1,12 +1,12 @@
 /**
  * Languages in the block editor: data.
  *
- * - `lang/editor` store: the language being edited.
+ * - `multilingual/editor` store: the language being edited.
  * - Functions to read and write the translations of a block. The markup of a
  *   block is in the source language, and its translations are in
  *   `metadata.bindings`. See includes/block-translations.php.
  *
- * Everything is in `window.langEditor` for the other scripts.
+ * Everything is in `window.multilingualEditor` for the other scripts.
  * Plain script on the wp.* globals, no build step yet.
  */
 ( function ( wp, settings ) {
@@ -18,10 +18,10 @@
 	const { getBlockType, registerBlockBindingsSource } = wp.blocks;
 	const { __ } = wp.i18n;
 
-	const STORE = 'lang/editor';
+	const STORE = 'multilingual/editor';
 	const BLOCKS = 'core/block-editor';
 	const EDITOR = 'core/editor';
-	const SOURCE = 'lang/translations';
+	const SOURCE = 'multilingual/translations';
 	const ALL = 'all';
 
 	// The language being edited: '' is the source language of the post, 'all' shows every language.
@@ -165,7 +165,7 @@
 			return 'only';
 		}
 
-		if ( 'lang/variants' === name || Object.values( metadata.bindings || {} ).some( isTranslationBinding ) ) {
+		if ( 'multilingual/variants' === name || Object.values( metadata.bindings || {} ).some( isTranslationBinding ) ) {
 			return 'each';
 		}
 
@@ -405,7 +405,7 @@
 				return total;
 			}
 
-			if ( 'lang/variants' === name ) {
+			if ( 'multilingual/variants' === name ) {
 				return total + ( innerBlocks.some( ( variant ) => variant.attributes.locale === locale ) ? 0 : 1 );
 			}
 
@@ -423,7 +423,7 @@
 	function getMissingTexts( blocks, locale, source ) {
 		return blocks.flatMap( ( { clientId, name, attributes, innerBlocks } ) => {
 			// The other blocks of a language are not a translation, text by text.
-			if ( ! isInLanguage( attributes, locale ) || 'lang/variants' === name ) {
+			if ( ! isInLanguage( attributes, locale ) || 'multilingual/variants' === name ) {
 				return [];
 			}
 
@@ -451,14 +451,14 @@
 	}
 
 	/**
-	 * Returns the variant to show of a list of `lang/variant` blocks, like the front end does.
+	 * Returns the variant to show of a list of `multilingual/variant` blocks, like the front end does.
 	 */
 	const pickVariant = ( variants, edited, source ) =>
 		variants.find( ( block ) => block.attributes.locale === edited ) ||
 		variants.find( ( block ) => block.attributes.locale === source ) ||
 		variants[ 0 ];
 
-	const isInVariant = ( select, clientId ) => select( BLOCKS ).getBlockParentsByBlockName( clientId, 'lang/variants' ).length > 0;
+	const isInVariant = ( select, clientId ) => select( BLOCKS ).getBlockParentsByBlockName( clientId, 'multilingual/variants' ).length > 0;
 
 	/**
 	 * Whether what is written now in a block goes to its translations.
@@ -478,7 +478,7 @@
 	// Core reads and writes the bound attributes of a block with this.
 	registerBlockBindingsSource( {
 		name: SOURCE,
-		label: __( 'Translations', 'lang' ),
+		label: __( 'Translations', 'multilingual' ),
 		usesContext: [ 'postId' ],
 		getValues( { select, clientId, bindings } ) {
 			const block = select( BLOCKS );
@@ -505,16 +505,16 @@
 
 	// Post fields. The translations are registered post meta, saved with the post.
 
-	const metaKey = ( locale, field ) => '_lang_' + locale + '_' + field;
+	const metaKey = ( locale, field ) => '_multilingual_' + locale + '_' + field;
 
 	/**
 	 * Returns the fields of the post that can be translated.
 	 */
 	function getFields( postType ) {
 		return [
-			{ id: 'post_title', attribute: 'title', title: __( 'Translate title', 'lang' ) },
-			{ id: 'post_excerpt', attribute: 'excerpt', title: __( 'Translate excerpt', 'lang' ), isLong: true },
-			{ id: 'post_name', attribute: 'slug', title: __( 'Translate slug', 'lang' ) },
+			{ id: 'post_title', attribute: 'title', title: __( 'Translate title', 'multilingual' ) },
+			{ id: 'post_excerpt', attribute: 'excerpt', title: __( 'Translate excerpt', 'multilingual' ), isLong: true },
+			{ id: 'post_name', attribute: 'slug', title: __( 'Translate slug', 'multilingual' ) },
 		].concat( ( settings.metaFields[ postType ] || [] ).map( ( { key, label } ) => ( { id: key, label, isMeta: true } ) ) );
 	}
 
@@ -554,7 +554,7 @@
 		return edits;
 	}
 
-	window.langEditor = {
+	window.multilingualEditor = {
 		ALL,
 		BLOCKS,
 		EDITOR,
@@ -591,4 +591,4 @@
 		translateAttributes,
 		useLanguages,
 	};
-} )( window.wp, window.langEditorSettings );
+} )( window.wp, window.multilingualEditorSettings );

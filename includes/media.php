@@ -10,7 +10,7 @@
  * To show a different image in each language, translate the image of the
  * block, or use a block per language.
  *
- * @package Lang
+ * @package Multilingual
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -22,7 +22,7 @@ defined( 'ABSPATH' ) || exit;
  *
  * @return array<string, string> Names of the metas that store them, keyed by text.
  */
-function lang_get_attachment_fields() {
+function multilingual_get_attachment_fields() {
 	return array(
 		'alt'     => '_wp_attachment_image_alt',
 		'caption' => 'post_excerpt',
@@ -38,10 +38,10 @@ function lang_get_attachment_fields() {
  * @param int $attachment_id Attachment ID.
  * @return string Locale.
  */
-function lang_get_attachment_language( $attachment_id ) {
-	$locale = get_post_meta( $attachment_id, LANG_LANGUAGE_META_KEY, true );
+function multilingual_get_attachment_language( $attachment_id ) {
+	$locale = get_post_meta( $attachment_id, MULTILINGUAL_LANGUAGE_META_KEY, true );
 
-	return is_string( $locale ) && '' !== $locale ? $locale : lang_get_fallback_language();
+	return is_string( $locale ) && '' !== $locale ? $locale : multilingual_get_fallback_language();
 }
 
 /**
@@ -51,14 +51,14 @@ function lang_get_attachment_language( $attachment_id ) {
  *
  * @param int $attachment_id Attachment ID.
  */
-function lang_set_new_attachment_language( $attachment_id ) {
-	$locale = lang_get_default_language();
+function multilingual_set_new_attachment_language( $attachment_id ) {
+	$locale = multilingual_get_default_language();
 
-	if ( lang_get_fallback_language() !== $locale ) {
-		add_post_meta( $attachment_id, LANG_LANGUAGE_META_KEY, $locale, true );
+	if ( multilingual_get_fallback_language() !== $locale ) {
+		add_post_meta( $attachment_id, MULTILINGUAL_LANGUAGE_META_KEY, $locale, true );
 	}
 }
-add_action( 'add_attachment', 'lang_set_new_attachment_language', 5 );
+add_action( 'add_attachment', 'multilingual_set_new_attachment_language', 5 );
 
 /**
  * Returns the texts of an attachment in a language.
@@ -75,7 +75,7 @@ add_action( 'add_attachment', 'lang_set_new_attachment_language', 5 );
  *     @type string $title   Title.
  * }
  */
-function lang_get_attachment_translation( $attachment_id, $locale ) {
+function multilingual_get_attachment_translation( $attachment_id, $locale ) {
 	$attachment = get_post( $attachment_id );
 
 	if ( ! $attachment || 'attachment' !== $attachment->post_type ) {
@@ -84,9 +84,9 @@ function lang_get_attachment_translation( $attachment_id, $locale ) {
 
 	$texts = array();
 
-	foreach ( lang_get_attachment_fields() as $field => $key ) {
-		if ( lang_get_attachment_language( $attachment->ID ) !== $locale ) {
-			$texts[ $field ] = (string) get_post_meta( $attachment->ID, lang_get_meta_key( $key, $locale ), true );
+	foreach ( multilingual_get_attachment_fields() as $field => $key ) {
+		if ( multilingual_get_attachment_language( $attachment->ID ) !== $locale ) {
+			$texts[ $field ] = (string) get_post_meta( $attachment->ID, multilingual_get_meta_key( $key, $locale ), true );
 		} else {
 			$texts[ $field ] = 'alt' === $field ? (string) get_post_meta( $attachment->ID, $key, true ) : $attachment->$key;
 		}
@@ -105,18 +105,18 @@ function lang_get_attachment_translation( $attachment_id, $locale ) {
  * @param array<string, string> $data          Texts to change, unslashed: `alt`, `caption` and `title`. An empty one uses the source.
  * @return true|WP_Error
  */
-function lang_update_attachment_translation( $attachment_id, $locale, array $data ) {
+function multilingual_update_attachment_translation( $attachment_id, $locale, array $data ) {
 	if ( 'attachment' !== get_post_type( $attachment_id ) ) {
-		return new WP_Error( 'lang_invalid_post', __( 'Invalid attachment.', 'lang' ), array( 'status' => 404 ) );
+		return new WP_Error( 'multilingual_invalid_post', __( 'Invalid attachment.', 'multilingual' ), array( 'status' => 404 ) );
 	}
 
-	if ( ! lang_is_site_language( $locale ) || lang_get_attachment_language( $attachment_id ) === $locale ) {
-		return new WP_Error( 'lang_invalid_language', __( 'The language is not one the attachment can be translated into.', 'lang' ), array( 'status' => 400 ) );
+	if ( ! multilingual_is_site_language( $locale ) || multilingual_get_attachment_language( $attachment_id ) === $locale ) {
+		return new WP_Error( 'multilingual_invalid_language', __( 'The language is not one the attachment can be translated into.', 'multilingual' ), array( 'status' => 400 ) );
 	}
 
-	foreach ( array_intersect_key( lang_get_attachment_fields(), $data ) as $field => $key ) {
+	foreach ( array_intersect_key( multilingual_get_attachment_fields(), $data ) as $field => $key ) {
 		$value    = trim( 'caption' === $field ? wp_kses_post( (string) $data[ $field ] ) : sanitize_text_field( (string) $data[ $field ] ) );
-		$meta_key = lang_get_meta_key( $key, $locale );
+		$meta_key = multilingual_get_meta_key( $key, $locale );
 
 		if ( '' === $value ) {
 			delete_post_meta( $attachment_id, $meta_key );
@@ -137,14 +137,14 @@ function lang_update_attachment_translation( $attachment_id, $locale, array $dat
  * @param string $field         `alt`, `caption` or `title`.
  * @return string Empty when it has no translation, or the language is the one of the source.
  */
-function lang_get_displayed_attachment_text( $attachment_id, $field ) {
-	$locale = lang_has_language_context() ? lang_get_current_language() : '';
+function multilingual_get_displayed_attachment_text( $attachment_id, $field ) {
+	$locale = multilingual_has_language_context() ? multilingual_get_current_language() : '';
 
-	if ( '' === $locale || lang_get_attachment_language( $attachment_id ) === $locale ) {
+	if ( '' === $locale || multilingual_get_attachment_language( $attachment_id ) === $locale ) {
 		return '';
 	}
 
-	$texts = lang_get_attachment_translation( $attachment_id, $locale );
+	$texts = multilingual_get_attachment_translation( $attachment_id, $locale );
 
 	return $texts ? $texts[ $field ] : '';
 }
@@ -158,8 +158,8 @@ function lang_get_displayed_attachment_text( $attachment_id, $field ) {
  * @param int    $attachment_id Attachment ID.
  * @return string
  */
-function lang_translate_attachment_alt( $alt, $attachment_id ) {
-	$translation = lang_get_displayed_attachment_text( $attachment_id, 'alt' );
+function multilingual_translate_attachment_alt( $alt, $attachment_id ) {
+	$translation = multilingual_get_displayed_attachment_text( $attachment_id, 'alt' );
 
 	if ( '' === $translation ) {
 		return $alt;
@@ -180,14 +180,14 @@ function lang_translate_attachment_alt( $alt, $attachment_id ) {
  * @param WP_Post $attachment Attachment.
  * @return array
  */
-function lang_filter_attachment_image_attributes( $attr, $attachment ) {
+function multilingual_filter_attachment_image_attributes( $attr, $attachment ) {
 	if ( isset( $attr['alt'] ) ) {
-		$attr['alt'] = lang_translate_attachment_alt( $attr['alt'], $attachment->ID );
+		$attr['alt'] = multilingual_translate_attachment_alt( $attr['alt'], $attachment->ID );
 	}
 
 	return $attr;
 }
-add_filter( 'wp_get_attachment_image_attributes', 'lang_filter_attachment_image_attributes', 10, 2 );
+add_filter( 'wp_get_attachment_image_attributes', 'multilingual_filter_attachment_image_attributes', 10, 2 );
 
 /**
  * Uses the alt text of the language being viewed in the images of the content.
@@ -199,8 +199,8 @@ add_filter( 'wp_get_attachment_image_attributes', 'lang_filter_attachment_image_
  * @param int    $attachment_id Attachment ID, or 0.
  * @return string
  */
-function lang_filter_content_image( $image, $context, $attachment_id ) {
-	if ( ! $attachment_id || '' === lang_get_displayed_attachment_text( $attachment_id, 'alt' ) ) {
+function multilingual_filter_content_image( $image, $context, $attachment_id ) {
+	if ( ! $attachment_id || '' === multilingual_get_displayed_attachment_text( $attachment_id, 'alt' ) ) {
 		return $image;
 	}
 
@@ -209,7 +209,7 @@ function lang_filter_content_image( $image, $context, $attachment_id ) {
 	if ( $processor->next_tag( 'img' ) ) {
 		$alt = $processor->get_attribute( 'alt' );
 		$alt = is_string( $alt ) ? $alt : '';
-		$new = lang_translate_attachment_alt( $alt, $attachment_id );
+		$new = multilingual_translate_attachment_alt( $alt, $attachment_id );
 
 		if ( $new !== $alt ) {
 			$processor->set_attribute( 'alt', $new );
@@ -218,7 +218,7 @@ function lang_filter_content_image( $image, $context, $attachment_id ) {
 
 	return $processor->get_updated_html();
 }
-add_filter( 'wp_content_img_tag', 'lang_filter_content_image', 10, 3 );
+add_filter( 'wp_content_img_tag', 'multilingual_filter_content_image', 10, 3 );
 
 /**
  * Uses the caption of the language being viewed.
@@ -229,12 +229,12 @@ add_filter( 'wp_content_img_tag', 'lang_filter_content_image', 10, 3 );
  * @param int    $attachment_id Attachment ID.
  * @return string
  */
-function lang_filter_attachment_caption( $caption, $attachment_id ) {
-	$translation = lang_get_displayed_attachment_text( $attachment_id, 'caption' );
+function multilingual_filter_attachment_caption( $caption, $attachment_id ) {
+	$translation = multilingual_get_displayed_attachment_text( $attachment_id, 'caption' );
 
 	return '' === $translation ? $caption : $translation;
 }
-add_filter( 'wp_get_attachment_caption', 'lang_filter_attachment_caption', 10, 2 );
+add_filter( 'wp_get_attachment_caption', 'multilingual_filter_attachment_caption', 10, 2 );
 
 /**
  * Uses the title of the language being viewed.
@@ -245,19 +245,19 @@ add_filter( 'wp_get_attachment_caption', 'lang_filter_attachment_caption', 10, 2
  * @param int|WP_Post $post  Post.
  * @return string
  */
-function lang_filter_attachment_title( $title, $post = 0 ) {
+function multilingual_filter_attachment_title( $title, $post = 0 ) {
 	$post = $post ? get_post( $post ) : null;
 
 	if ( ! $post || 'attachment' !== $post->post_type ) {
 		return $title;
 	}
 
-	$translation = lang_get_displayed_attachment_text( $post->ID, 'title' );
+	$translation = multilingual_get_displayed_attachment_text( $post->ID, 'title' );
 
 	return '' === $translation ? $title : $translation;
 }
-add_filter( 'the_title', 'lang_filter_attachment_title', 1, 2 );
-add_filter( 'single_post_title', 'lang_filter_attachment_title', 1, 2 );
+add_filter( 'the_title', 'multilingual_filter_attachment_title', 1, 2 );
+add_filter( 'single_post_title', 'multilingual_filter_attachment_title', 1, 2 );
 
 /**
  * Adds the texts in the other languages to the fields of the media modal and the Edit Media screen.
@@ -268,26 +268,26 @@ add_filter( 'single_post_title', 'lang_filter_attachment_title', 1, 2 );
  * @param WP_Post $attachment Attachment.
  * @return array
  */
-function lang_attachment_fields_to_edit( $fields, $attachment ) {
+function multilingual_attachment_fields_to_edit( $fields, $attachment ) {
 	$labels = array(
 		/* translators: %s: Language name. */
-		'alt'     => __( 'Alt text (%s)', 'lang' ),
+		'alt'     => __( 'Alt text (%s)', 'multilingual' ),
 		/* translators: %s: Language name. */
-		'caption' => __( 'Caption (%s)', 'lang' ),
+		'caption' => __( 'Caption (%s)', 'multilingual' ),
 		/* translators: %s: Language name. */
-		'title'   => __( 'Title (%s)', 'lang' ),
+		'title'   => __( 'Title (%s)', 'multilingual' ),
 	);
 
 	if ( ! wp_attachment_is_image( $attachment ) ) {
 		unset( $labels['alt'] );
 	}
 
-	foreach ( array_diff( lang_get_languages(), array( lang_get_attachment_language( $attachment->ID ) ) ) as $locale ) {
-		$texts = lang_get_attachment_translation( $attachment->ID, $locale );
+	foreach ( array_diff( multilingual_get_languages(), array( multilingual_get_attachment_language( $attachment->ID ) ) ) as $locale ) {
+		$texts = multilingual_get_attachment_translation( $attachment->ID, $locale );
 
 		foreach ( $labels as $field => $label ) {
-			$fields[ "lang_{$field}_{$locale}" ] = array(
-				'label' => sprintf( $label, lang_get_short_language_name( $locale ) ),
+			$fields[ "multilingual_{$field}_{$locale}" ] = array(
+				'label' => sprintf( $label, multilingual_get_short_language_name( $locale ) ),
 				'input' => 'caption' === $field ? 'textarea' : 'text',
 				'value' => $texts ? $texts[ $field ] : '',
 			);
@@ -296,7 +296,7 @@ function lang_attachment_fields_to_edit( $fields, $attachment ) {
 
 	return $fields;
 }
-add_filter( 'attachment_fields_to_edit', 'lang_attachment_fields_to_edit', 10, 2 );
+add_filter( 'attachment_fields_to_edit', 'multilingual_attachment_fields_to_edit', 10, 2 );
 
 /**
  * Saves the texts in the other languages.
@@ -309,44 +309,44 @@ add_filter( 'attachment_fields_to_edit', 'lang_attachment_fields_to_edit', 10, 2
  * @param array $attachment Submitted fields.
  * @return array
  */
-function lang_attachment_fields_to_save( $post, $attachment ) {
+function multilingual_attachment_fields_to_save( $post, $attachment ) {
 	if ( empty( $post['ID'] ) ) {
 		return $post;
 	}
 
-	foreach ( array_diff( lang_get_languages(), array( lang_get_attachment_language( (int) $post['ID'] ) ) ) as $locale ) {
+	foreach ( array_diff( multilingual_get_languages(), array( multilingual_get_attachment_language( (int) $post['ID'] ) ) ) as $locale ) {
 		$data = array();
 
-		foreach ( array_keys( lang_get_attachment_fields() ) as $field ) {
-			if ( isset( $attachment[ "lang_{$field}_{$locale}" ] ) && is_string( $attachment[ "lang_{$field}_{$locale}" ] ) ) {
-				$data[ $field ] = wp_unslash( $attachment[ "lang_{$field}_{$locale}" ] );
+		foreach ( array_keys( multilingual_get_attachment_fields() ) as $field ) {
+			if ( isset( $attachment[ "multilingual_{$field}_{$locale}" ] ) && is_string( $attachment[ "multilingual_{$field}_{$locale}" ] ) ) {
+				$data[ $field ] = wp_unslash( $attachment[ "multilingual_{$field}_{$locale}" ] );
 			}
 		}
 
 		if ( $data ) {
-			lang_update_attachment_translation( (int) $post['ID'], $locale, $data );
+			multilingual_update_attachment_translation( (int) $post['ID'], $locale, $data );
 		}
 	}
 
 	return $post;
 }
-add_filter( 'attachment_fields_to_save', 'lang_attachment_fields_to_save', 10, 2 );
+add_filter( 'attachment_fields_to_save', 'multilingual_attachment_fields_to_save', 10, 2 );
 
 /**
  * Adds the `language` and `translations` fields to attachments in the REST API.
  *
  * @since n.e.x.t
  */
-function lang_register_attachment_rest_fields() {
+function multilingual_register_attachment_rest_fields() {
 	register_rest_field(
 		'attachment',
 		'language',
 		array(
 			'get_callback' => static function ( $data ) {
-				return lang_get_attachment_language( $data['id'] );
+				return multilingual_get_attachment_language( $data['id'] );
 			},
 			'schema'       => array(
-				'description' => __( 'Source language of the attachment, as a WordPress locale.', 'lang' ),
+				'description' => __( 'Source language of the attachment, as a WordPress locale.', 'multilingual' ),
 				'type'        => 'string',
 				'context'     => array( 'view', 'edit', 'embed' ),
 				'readonly'    => true,
@@ -361,19 +361,19 @@ function lang_register_attachment_rest_fields() {
 			'get_callback'    => static function ( $data ) {
 				$translations = array();
 
-				foreach ( lang_get_languages() as $locale ) {
-					$translations[ $locale ] = lang_get_attachment_translation( $data['id'], $locale );
+				foreach ( multilingual_get_languages() as $locale ) {
+					$translations[ $locale ] = multilingual_get_attachment_translation( $data['id'], $locale );
 				}
 
 				return (object) array_filter( $translations );
 			},
 			'update_callback' => static function ( $value, $attachment ) {
-				$source = lang_get_attachment_language( $attachment->ID );
+				$source = multilingual_get_attachment_language( $attachment->ID );
 
 				// The source can come back as it was read. It is updated with the fields of the attachment.
 				foreach ( array_diff_key( (array) $value, array( $source => true ) ) as $locale => $texts ) {
-					$texts  = null === $texts ? array_fill_keys( array_keys( lang_get_attachment_fields() ), '' ) : (array) $texts;
-					$result = lang_update_attachment_translation( $attachment->ID, $locale, $texts );
+					$texts  = null === $texts ? array_fill_keys( array_keys( multilingual_get_attachment_fields() ), '' ) : (array) $texts;
+					$result = multilingual_update_attachment_translation( $attachment->ID, $locale, $texts );
 
 					if ( is_wp_error( $result ) ) {
 						return $result;
@@ -383,15 +383,15 @@ function lang_register_attachment_rest_fields() {
 				return true;
 			},
 			'schema'          => array(
-				'description'          => __( 'Texts of the attachment in each of its languages, keyed by locale. Send null to delete a translation.', 'lang' ),
+				'description'          => __( 'Texts of the attachment in each of its languages, keyed by locale. Send null to delete a translation.', 'multilingual' ),
 				'type'                 => 'object',
 				'additionalProperties' => array(
 					'type'       => array( 'object', 'null' ),
-					'properties' => array_fill_keys( array_keys( lang_get_attachment_fields() ), array( 'type' => 'string' ) ),
+					'properties' => array_fill_keys( array_keys( multilingual_get_attachment_fields() ), array( 'type' => 'string' ) ),
 				),
 				'context'              => array( 'view', 'edit' ),
 			),
 		)
 	);
 }
-add_action( 'rest_api_init', 'lang_register_attachment_rest_fields' );
+add_action( 'rest_api_init', 'multilingual_register_attachment_rest_fields' );

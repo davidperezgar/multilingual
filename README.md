@@ -1,4 +1,4 @@
-# Lang
+# Multilingual
 
 Feature plugin exploring multilingual content for WordPress core.
 
@@ -14,7 +14,7 @@ Status: early exploration. Not for production sites.
 - **The rest of the site**: templates, patterns and navigation in the Site Editor, terms, the texts of the media, the site title and any setting registered as translatable.
 - **Front end**: each language has its own slug and URLs (`/hello/`, `/es/hola/`), in a directory, a domain or a parameter, with `hreflang` links, sitemaps and a Language Switcher block. Listings and the search show the current language.
 - **Workflow**: a translation can be a draft, says who wrote it and whether it is reviewed. The lists of posts show and filter by language, and the AI plugin or any other service can fill in what is missing.
-- **APIs**: PHP functions, a `lang` query var, REST fields and routes, abilities for AI agents and MCP clients, and WP-CLI commands (`wp lang`).
+- **APIs**: PHP functions, a `lang` query var, REST fields and routes, abilities for AI agents and MCP clients, and WP-CLI commands (`wp multilingual`).
 
 ## Requirements
 
@@ -29,4 +29,4 @@ composer test
 composer lint
 ```
 
-The plugin creates a `post_locales` table on activation, an index of the languages of each post, and drops it on uninstall. Posts saved before activation are indexed by cron in the background, or at once with `wp lang index`.
+The plugin creates a `post_locales` table on activation, an index of the languages of each post, and drops it on uninstall. Posts saved before activation are indexed by cron in the background, or at once with `wp multilingual index`.

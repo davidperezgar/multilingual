@@ -2,27 +2,27 @@
 /**
  * Tests for the origin and the review of translations.
  *
- * @package Lang
+ * @package Multilingual
  */
 
-class Test_Lang_Origin extends Lang_TestCase {
+class Test_Multilingual_Origin extends Multilingual_TestCase {
 
 	public function test_a_person_by_default() {
 		$post_id = $this->create_translated_post();
 
-		$this->assertSame( 'human', lang_get_translation_origin( $post_id, 'es_ES' ) );
-		$this->assertTrue( lang_is_translation_reviewed( $post_id, 'es_ES' ) );
-		$this->assertSame( 'publish', lang_get_translation_status( $post_id, 'es_ES' ) );
+		$this->assertSame( 'human', multilingual_get_translation_origin( $post_id, 'es_ES' ) );
+		$this->assertTrue( multilingual_is_translation_reviewed( $post_id, 'es_ES' ) );
+		$this->assertSame( 'publish', multilingual_get_translation_status( $post_id, 'es_ES' ) );
 	}
 
 	public function test_machine_translation_is_a_draft_not_reviewed() {
 		$post_id = $this->create_translated_post( array(), array( 'origin' => 'ai' ) );
 
-		$this->assertSame( 'ai', lang_get_translation_origin( $post_id, 'es_ES' ) );
-		$this->assertFalse( lang_is_translation_reviewed( $post_id, 'es_ES' ) );
-		$this->assertSame( 'draft', lang_get_translation_status( $post_id, 'es_ES' ) );
+		$this->assertSame( 'ai', multilingual_get_translation_origin( $post_id, 'es_ES' ) );
+		$this->assertFalse( multilingual_is_translation_reviewed( $post_id, 'es_ES' ) );
+		$this->assertSame( 'draft', multilingual_get_translation_status( $post_id, 'es_ES' ) );
 
-		lang_update_translation(
+		multilingual_update_translation(
 			$post_id,
 			'es_ES',
 			array(
@@ -31,11 +31,11 @@ class Test_Lang_Origin extends Lang_TestCase {
 			)
 		);
 
-		$this->assertSame( 'ai', lang_get_translation_origin( $post_id, 'es_ES' ) );
-		$this->assertTrue( lang_is_translation_reviewed( $post_id, 'es_ES' ) );
-		$this->assertSame( 'publish', lang_get_translation_status( $post_id, 'es_ES' ) );
+		$this->assertSame( 'ai', multilingual_get_translation_origin( $post_id, 'es_ES' ) );
+		$this->assertTrue( multilingual_is_translation_reviewed( $post_id, 'es_ES' ) );
+		$this->assertSame( 'publish', multilingual_get_translation_status( $post_id, 'es_ES' ) );
 
-		lang_update_translation(
+		multilingual_update_translation(
 			$post_id,
 			'es_ES',
 			array(
@@ -44,8 +44,8 @@ class Test_Lang_Origin extends Lang_TestCase {
 			)
 		);
 
-		$this->assertFalse( lang_is_translation_reviewed( $post_id, 'es_ES' ), 'It is a new text.' );
-		$this->assertSame( 'publish', lang_get_translation_status( $post_id, 'es_ES' ), 'It can be public and not reviewed.' );
+		$this->assertFalse( multilingual_is_translation_reviewed( $post_id, 'es_ES' ), 'It is a new text.' );
+		$this->assertSame( 'publish', multilingual_get_translation_status( $post_id, 'es_ES' ), 'It can be public and not reviewed.' );
 	}
 
 	public function test_status_can_be_chosen() {
@@ -56,23 +56,23 @@ class Test_Lang_Origin extends Lang_TestCase {
 				'status' => 'publish',
 			)
 		);
-		add_filter( 'lang_machine_translation_is_draft', '__return_false' );
+		add_filter( 'multilingual_machine_translation_is_draft', '__return_false' );
 		$filtered = $this->create_translated_post( array(), array( 'origin' => 'ai' ) );
 
-		$this->assertSame( 'publish', lang_get_translation_status( $given, 'es_ES' ) );
-		$this->assertSame( 'publish', lang_get_translation_status( $filtered, 'es_ES' ) );
+		$this->assertSame( 'publish', multilingual_get_translation_status( $given, 'es_ES' ) );
+		$this->assertSame( 'publish', multilingual_get_translation_status( $filtered, 'es_ES' ) );
 	}
 
 	public function test_invalid_origin() {
-		$this->assertWPError( lang_set_translation_origin( $this->create_translated_post(), 'es_ES', 'robot' ) );
+		$this->assertWPError( multilingual_set_translation_origin( $this->create_translated_post(), 'es_ES', 'robot' ) );
 	}
 
 	public function test_deleted_with_the_translation() {
 		$post_id = $this->create_translated_post( array(), array( 'origin' => 'ai' ) );
-		lang_delete_translation( $post_id, 'es_ES' );
+		multilingual_delete_translation( $post_id, 'es_ES' );
 
-		$this->assertSame( 'human', lang_get_translation_origin( $post_id, 'es_ES' ) );
-		$this->assertTrue( lang_is_translation_reviewed( $post_id, 'es_ES' ) );
+		$this->assertSame( 'human', multilingual_get_translation_origin( $post_id, 'es_ES' ) );
+		$this->assertTrue( multilingual_is_translation_reviewed( $post_id, 'es_ES' ) );
 	}
 
 	public function test_query() {
@@ -83,8 +83,8 @@ class Test_Lang_Origin extends Lang_TestCase {
 			array( $post_id ),
 			( new WP_Query(
 				array(
-					'lang_review' => true,
-					'fields'      => 'ids',
+					'multilingual_review' => true,
+					'fields'              => 'ids',
 				)
 			) )->posts
 		);
@@ -107,8 +107,8 @@ class Test_Lang_Origin extends Lang_TestCase {
 		$es             = ( (array) $data['translations'] )['es_ES'];
 
 		$this->assertArrayNotHasKey( 'origin', $es );
-		$this->assertArrayNotHasKey( '_lang_es_ES_post_origin', $data['meta'] );
-		$this->assertArrayNotHasKey( '_lang_es_ES_post_review', $data['meta'] );
+		$this->assertArrayNotHasKey( '_multilingual_es_ES_post_origin', $data['meta'] );
+		$this->assertArrayNotHasKey( '_multilingual_es_ES_post_review', $data['meta'] );
 
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
 
@@ -118,7 +118,7 @@ class Test_Lang_Origin extends Lang_TestCase {
 		$this->assertSame( 'ai', $es['origin'] );
 		$this->assertFalse( $es['reviewed'] );
 
-		$request = new WP_REST_Request( 'PATCH', "/lang/v1/posts/$post_id/translations/es_ES" );
+		$request = new WP_REST_Request( 'PATCH', "/multilingual/v1/posts/$post_id/translations/es_ES" );
 		$request->set_param( 'reviewed', true );
 
 		$this->assertTrue( rest_do_request( $request )->get_data()['reviewed'] );
@@ -131,7 +131,7 @@ class Test_Lang_Origin extends Lang_TestCase {
 
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
 		$post_id = self::factory()->post->create();
-		$result  = wp_get_ability( 'lang/save-translation' )->execute(
+		$result  = wp_get_ability( 'multilingual/save-translation' )->execute(
 			array(
 				'id'     => $post_id,
 				'locale' => 'es_ES',

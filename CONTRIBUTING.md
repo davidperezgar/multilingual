@@ -1,10 +1,10 @@
-# Contributing to Lang
+# Contributing to Multilingual
 
 Thanks for helping. The data model and its reasoning are in [docs/architecture.md](docs/architecture.md), and the plan is in [docs/roadmap.md](docs/roadmap.md).
 
 ## Coding standards
 
-Code follows the [WordPress Coding Standards](https://developer.wordpress.org/coding-standards/). The minimum versions are in the header of `lang.php`.
+Code follows the [WordPress Coding Standards](https://developer.wordpress.org/coding-standards/). The minimum versions are in the header of `multilingual.php`.
 
 New functions, hooks and classes use `@since n.e.x.t`. The release replaces it with the version number.
 
@@ -16,9 +16,9 @@ New functions, hooks and classes use `@since n.e.x.t`. The release replaces it w
 
 ## Releases
 
-1. Run `bash bin/sync-versions.sh X.Y.Z` and open a `chore: release X.Y.Z` pull request. It updates `lang.php` and every `n.e.x.t`.
+1. Run `bash bin/sync-versions.sh X.Y.Z` and open a `chore: release X.Y.Z` pull request. It updates `multilingual.php` and every `n.e.x.t`.
 2. After it merges, tag `vX.Y.Z` on `main` and create the GitHub release with the changes since the last tag.
-3. Run `bash bin/build-zip.sh` and attach `lang.zip` to the release. It leaves out the files listed in `.distignore`. That ZIP is what goes to WordPress.org.
+3. Run `bash bin/build-zip.sh` and attach `multilingual.zip` to the release. It leaves out the files listed in `.distignore`. That ZIP is what goes to WordPress.org.
 
 ## Use of AI tools
 

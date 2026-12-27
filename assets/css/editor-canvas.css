@@ -1,26 +1,26 @@
 /* Texts without a translation: the original in gray. */
-[data-lang-text] [data-rich-text-placeholder]::after,
-[data-lang-text][data-rich-text-placeholder]::after {
-	content: var(--lang-original, attr(data-rich-text-placeholder));
+[data-multilingual-text] [data-rich-text-placeholder]::after,
+[data-multilingual-text][data-rich-text-placeholder]::after {
+	content: var(--multilingual-original, attr(data-rich-text-placeholder));
 }
 
 /* Core colors the blocks with bindings in another way. A translation is not a connected value. */
-[data-lang-text] {
+[data-multilingual-text] {
 	--wp-admin-theme-color: inherit !important;
 	--wp-admin-theme-color--rgb: inherit !important;
 }
 
 /* The content of the original, in a language without its own. */
-.lang-variant-missing {
+.multilingual-variant-missing {
 	opacity: 0.5;
 }
 
 /* View of all the languages. */
-[data-lang-badge] {
+[data-multilingual-badge] {
 	position: relative;
 }
 
-[data-lang-badge]::before {
+[data-multilingual-badge]::before {
 	position: absolute;
 	top: 0.2em;
 	right: 100%;
@@ -29,31 +29,31 @@
 	border-radius: 2px;
 	background: #f0f0f0;
 	color: #1e1e1e;
-	content: attr(data-lang-badge);
+	content: attr(data-multilingual-badge);
 	font: 500 11px/20px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 	letter-spacing: 0;
 	text-transform: none;
 	white-space: nowrap;
 }
 
-.lang-translation {
+.multilingual-translation {
 	cursor: pointer;
 }
 
-.lang-translation.is-missing > span {
+.multilingual-translation.is-missing > span {
 	opacity: 0.5;
 }
 
 /* Title. */
-.lang-title {
+.multilingual-title {
 	position: relative;
 }
 
-.lang-title.is-lang-translation > .editor-post-title:not(.lang-title__translation) {
+.multilingual-title.is-multilingual-translation > .editor-post-title:not(.multilingual-title__translation) {
 	display: none;
 }
 
-.lang-title__input.lang-title__input {
+.multilingual-title__input.multilingual-title__input {
 	display: block;
 	width: 100%;
 	margin: 0;
@@ -69,19 +69,19 @@
 	resize: none;
 }
 
-.lang-title__input::placeholder {
+.multilingual-title__input::placeholder {
 	color: inherit;
 	opacity: 0.5;
 }
 
-.lang-title__tools.lang-title__tools {
+.multilingual-title__tools.multilingual-title__tools {
 	position: absolute;
 	inset: 0;
 	margin-block: 0;
 	pointer-events: none;
 }
 
-.lang-title__tools .lang-translate-button {
+.multilingual-title__tools .multilingual-translate-button {
 	position: absolute;
 	top: 0;
 	left: 100%;
@@ -101,33 +101,33 @@
 	pointer-events: auto;
 }
 
-.lang-title__tools svg {
+.multilingual-title__tools svg {
 	width: 18px;
 	height: 18px;
 	fill: none;
 }
 
-.lang-title:is(:hover, :focus-within) .lang-translate-button {
+.multilingual-title:is(:hover, :focus-within) .multilingual-translate-button {
 	opacity: 1;
 }
 
-.lang-title__tools .lang-translate-button:hover {
+.multilingual-title__tools .multilingual-translate-button:hover {
 	color: #1e1e1e;
 }
 
 @media (hover: none) and (pointer: coarse) {
-	.lang-title__tools .lang-translate-button {
+	.multilingual-title__tools .multilingual-translate-button {
 		opacity: 1;
 	}
 }
 
 @media (max-width: 781px) {
-	.lang-title__tools .lang-translate-button {
+	.multilingual-title__tools .multilingual-translate-button {
 		left: auto;
 		right: 0;
 	}
 
-	[data-lang-badge]::before {
+	[data-multilingual-badge]::before {
 		position: static;
 		display: inline-block;
 		margin-right: 8px;

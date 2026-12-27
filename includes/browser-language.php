@@ -10,7 +10,7 @@
  * cookie. Search engines send no `Accept-Language`, so they see the page as
  * it is.
  *
- * @package Lang
+ * @package Multilingual
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -22,15 +22,15 @@ defined( 'ABSPATH' ) || exit;
  *
  * @return bool
  */
-function lang_browser_redirect_enabled() {
+function multilingual_browser_redirect_enabled() {
 	/**
 	 * Filters whether the home page redirects to the browser language.
 	 *
 	 * @since n.e.x.t
 	 *
-	 * @param bool $enabled Whether the redirect is on. Default the `lang_browser_redirect` option.
+	 * @param bool $enabled Whether the redirect is on. Default the `multilingual_browser_redirect` option.
 	 */
-	return (bool) apply_filters( 'lang_browser_redirect', (bool) get_option( 'lang_browser_redirect', false ) );
+	return (bool) apply_filters( 'multilingual_browser_redirect', (bool) get_option( 'multilingual_browser_redirect', false ) );
 }
 
 /**
@@ -41,7 +41,7 @@ function lang_browser_redirect_enabled() {
  * @param string $header Header value, such as `es-ES,es;q=0.9,en;q=0.8`.
  * @return string[] Lowercase language tags, by preference. Tags with q=0 and `*` are left out.
  */
-function lang_parse_accept_language( $header ) {
+function multilingual_parse_accept_language( $header ) {
 	$tags = array();
 
 	foreach ( explode( ',', (string) $header ) as $order => $part ) {
@@ -85,14 +85,14 @@ function lang_parse_accept_language( $header ) {
  * @param string $header Header value.
  * @return string Locale, or an empty string when no site language matches.
  */
-function lang_match_browser_language( $header ) {
+function multilingual_match_browser_language( $header ) {
 	$languages = array();
 
-	foreach ( lang_get_languages() as $locale ) {
-		$languages[ $locale ] = strtolower( lang_locale_to_tag( $locale ) );
+	foreach ( multilingual_get_languages() as $locale ) {
+		$languages[ $locale ] = strtolower( multilingual_locale_to_tag( $locale ) );
 	}
 
-	foreach ( lang_parse_accept_language( $header ) as $tag ) {
+	foreach ( multilingual_parse_accept_language( $header ) as $tag ) {
 		$locale = array_search( $tag, $languages, true );
 
 		if ( is_string( $locale ) ) {
@@ -118,15 +118,15 @@ function lang_match_browser_language( $header ) {
  *
  * @return bool
  */
-function lang_is_bare_home_request() {
-	if ( ! isset( $_SERVER['REQUEST_URI'] ) || '' !== lang_get_url_language() ) {
+function multilingual_is_bare_home_request() {
+	if ( ! isset( $_SERVER['REQUEST_URI'] ) || '' !== multilingual_get_url_language() ) {
 		return false;
 	}
 
 	$uri = esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) );
 
 	return '' === (string) wp_parse_url( $uri, PHP_URL_QUERY )
-		&& trailingslashit( (string) wp_parse_url( $uri, PHP_URL_PATH ) ) === lang_get_home_path();
+		&& trailingslashit( (string) wp_parse_url( $uri, PHP_URL_PATH ) ) === multilingual_get_home_path();
 }
 
 /**
@@ -136,7 +136,7 @@ function lang_is_bare_home_request() {
  *
  * @return bool
  */
-function lang_is_internal_referer() {
+function multilingual_is_internal_referer() {
 	if ( empty( $_SERVER['HTTP_REFERER'] ) ) {
 		return false;
 	}
@@ -147,8 +147,8 @@ function lang_is_internal_referer() {
 		return false;
 	}
 
-	$host  = lang_sanitize_domain( $referer['host'] . ( isset( $referer['port'] ) ? ':' . $referer['port'] : '' ) );
-	$hosts = array_merge( array( lang_get_home_host() ), array_values( lang_get_language_domains() ) );
+	$host  = multilingual_sanitize_domain( $referer['host'] . ( isset( $referer['port'] ) ? ':' . $referer['port'] : '' ) );
+	$hosts = array_merge( array( multilingual_get_home_host() ), array_values( multilingual_get_language_domains() ) );
 
 	return in_array( $host, $hosts, true );
 }
@@ -160,8 +160,8 @@ function lang_is_internal_referer() {
  *
  * @return string|null URL, or null when the visitor stays.
  */
-function lang_get_browser_redirect_url() {
-	if ( ! lang_browser_redirect_enabled() || ! lang_is_bare_home_request() || lang_is_internal_referer() ) {
+function multilingual_get_browser_redirect_url() {
+	if ( ! multilingual_browser_redirect_enabled() || ! multilingual_is_bare_home_request() || multilingual_is_internal_referer() ) {
 		return null;
 	}
 
@@ -172,13 +172,13 @@ function lang_get_browser_redirect_url() {
 		return null;
 	}
 
-	$locale = lang_match_browser_language( $header );
+	$locale = multilingual_match_browser_language( $header );
 
-	if ( '' === $locale || lang_get_current_language() === $locale ) {
+	if ( '' === $locale || multilingual_get_current_language() === $locale ) {
 		return null;
 	}
 
-	$url = lang_get_home_url_for_language( $locale );
+	$url = multilingual_get_home_url_for_language( $locale );
 
 	/**
 	 * Filters where a visitor arriving at the home page is sent.
@@ -188,7 +188,7 @@ function lang_get_browser_redirect_url() {
 	 * @param string|null $url    URL, or null to stay.
 	 * @param string      $locale Language matched from the browser.
 	 */
-	$url = apply_filters( 'lang_browser_redirect_url', $url, $locale );
+	$url = apply_filters( 'multilingual_browser_redirect_url', $url, $locale );
 
 	return is_string( $url ) && '' !== $url ? $url : null;
 }
@@ -198,8 +198,8 @@ function lang_get_browser_redirect_url() {
  *
  * @since n.e.x.t
  */
-function lang_browser_redirect() {
-	if ( ! lang_browser_redirect_enabled() || ! lang_is_bare_home_request() ) {
+function multilingual_browser_redirect() {
+	if ( ! multilingual_browser_redirect_enabled() || ! multilingual_is_bare_home_request() ) {
 		return;
 	}
 
@@ -208,7 +208,7 @@ function lang_browser_redirect() {
 		header( 'Vary: Accept-Language', false );
 	}
 
-	$url = lang_get_browser_redirect_url();
+	$url = multilingual_get_browser_redirect_url();
 
 	if ( ! $url ) {
 		return;
@@ -220,8 +220,8 @@ function lang_browser_redirect() {
 		header( 'Cache-Control: private, no-store, max-age=0', true );
 	}
 
-	if ( wp_safe_redirect( $url, 302, 'Lang' ) ) {
+	if ( wp_safe_redirect( $url, 302, 'Multilingual' ) ) {
 		exit;
 	}
 }
-add_action( 'template_redirect', 'lang_browser_redirect', 8 );
+add_action( 'template_redirect', 'multilingual_browser_redirect', 8 );

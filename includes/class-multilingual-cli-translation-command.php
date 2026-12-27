@@ -1,8 +1,8 @@
 <?php
 /**
- * WP-CLI: `wp lang translation`.
+ * WP-CLI: `wp multilingual translation`.
  *
- * @package Lang
+ * @package Multilingual
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -15,14 +15,14 @@ defined( 'ABSPATH' ) || exit;
  *
  * ## EXAMPLES
  *
- *     $ wp lang translation create 12 es-ES --title="Hola" --status=draft
+ *     $ wp multilingual translation create 12 es-ES --title="Hola" --status=draft
  *     Success: Created the es_ES translation of post 12.
  *
- *     $ wp lang translation get 12 es-ES --field=content > es.html
- *     $ wp lang translation update 12 es-ES es.html
+ *     $ wp multilingual translation get 12 es-ES --field=content > es.html
+ *     $ wp multilingual translation update 12 es-ES es.html
  *     Success: Updated the es_ES translation of post 12.
  */
-class Lang_CLI_Translation_Command {
+class Multilingual_CLI_Translation_Command {
 
 	/**
 	 * Lists the languages of a post.
@@ -61,19 +61,19 @@ class Lang_CLI_Translation_Command {
 	 */
 	public function list_( $args, $assoc_args ) {
 		$post   = $this->get_post( $args[0] );
-		$source = lang_get_post_language( $post );
+		$source = multilingual_get_post_language( $post );
 		$items  = array();
 
-		foreach ( lang_get_post_translations( $post ) as $locale => $translation ) {
+		foreach ( multilingual_get_post_translations( $post ) as $locale => $translation ) {
 			$items[] = array(
 				'locale'   => $locale,
 				'source'   => $locale === $source ? 'yes' : 'no',
-				'status'   => lang_get_translation_status( $post, $locale ),
-				'origin'   => lang_get_translation_origin( $post, $locale ),
-				'reviewed' => lang_is_translation_reviewed( $post, $locale ) ? 'yes' : 'no',
+				'status'   => multilingual_get_translation_status( $post, $locale ),
+				'origin'   => multilingual_get_translation_origin( $post, $locale ),
+				'reviewed' => multilingual_is_translation_reviewed( $post, $locale ) ? 'yes' : 'no',
 				'title'    => $translation['title'],
 				'slug'     => $translation['slug'],
-				'url'      => lang_get_post_permalink( $post, $locale ),
+				'url'      => multilingual_get_post_permalink( $post, $locale ),
 			);
 		}
 
@@ -110,14 +110,14 @@ class Lang_CLI_Translation_Command {
 	public function get( $args, $assoc_args ) {
 		$post        = $this->get_post( $args[0] );
 		$locale      = $this->get_language( $args[1] );
-		$translation = lang_get_post_translation( $post, $locale );
+		$translation = multilingual_get_post_translation( $post, $locale );
 
 		if ( ! $translation ) {
 			WP_CLI::error( sprintf( 'Post %d has no translation in %s.', $post->ID, $locale ) );
 		}
 
-		$translation['status']  = lang_get_translation_status( $post, $locale );
-		$translation['content'] = lang_get_post_content( $post, $locale );
+		$translation['status']  = multilingual_get_translation_status( $post, $locale );
+		$translation['content'] = multilingual_get_post_content( $post, $locale );
 
 		$formatter = new WP_CLI\Formatter( $assoc_args, array_keys( $translation ) );
 		$formatter->display_item( $translation );
@@ -175,7 +175,7 @@ class Lang_CLI_Translation_Command {
 		$post   = $this->get_post( $args[0] );
 		$locale = $this->get_language( $args[1] );
 
-		$this->check( lang_create_translation( $post, $locale, $this->get_data( $args, $assoc_args ) ) );
+		$this->check( multilingual_create_translation( $post, $locale, $this->get_data( $args, $assoc_args ) ) );
 
 		WP_CLI::success( sprintf( 'Created the %s translation of post %d.', $locale, $post->ID ) );
 	}
@@ -235,11 +235,11 @@ class Lang_CLI_Translation_Command {
 			WP_CLI::error( 'Nothing to update. Give a file or a field.' );
 		}
 
-		if ( ! lang_get_post_translation( $post, $locale ) ) {
-			WP_CLI::error( sprintf( 'Post %d has no translation in %s. Use `wp lang translation create`.', $post->ID, $locale ) );
+		if ( ! multilingual_get_post_translation( $post, $locale ) ) {
+			WP_CLI::error( sprintf( 'Post %d has no translation in %s. Use `wp multilingual translation create`.', $post->ID, $locale ) );
 		}
 
-		$this->check( lang_update_translation( $post, $locale, $data ) );
+		$this->check( multilingual_update_translation( $post, $locale, $data ) );
 
 		WP_CLI::success( sprintf( 'Updated the %s translation of post %d.', $locale, $post->ID ) );
 	}
@@ -268,7 +268,7 @@ class Lang_CLI_Translation_Command {
 		WP_CLI::confirm( sprintf( 'Delete the translation of post %d in %s? It cannot be undone.', $post->ID, implode( ', ', $locales ) ), $assoc_args );
 
 		foreach ( $locales as $locale ) {
-			$this->check( lang_delete_translation( $post, $locale ) );
+			$this->check( multilingual_delete_translation( $post, $locale ) );
 			WP_CLI::success( sprintf( 'Deleted the %s translation of post %d.', $locale, $post->ID ) );
 		}
 	}
@@ -290,7 +290,7 @@ class Lang_CLI_Translation_Command {
 	 * ## EXAMPLES
 	 *
 	 *     # A section of the site is in French.
-	 *     $ wp lang translation set-source fr-FR 40 --recursive
+	 *     $ wp multilingual translation set-source fr-FR 40 --recursive
 	 *     Success: Set the original language of 12 posts to fr_FR.
 	 *
 	 * @subcommand set-source
@@ -304,11 +304,11 @@ class Lang_CLI_Translation_Command {
 		$done     = 0;
 
 		if ( WP_CLI\Utils\get_flag_value( $assoc_args, 'recursive' ) ) {
-			$post_ids = lang_get_section_posts( $post_ids );
+			$post_ids = multilingual_get_section_posts( $post_ids );
 		}
 
 		foreach ( $post_ids as $post_id ) {
-			$result = lang_set_post_language( $post_id, $locale );
+			$result = multilingual_set_post_language( $post_id, $locale );
 
 			if ( is_wp_error( $result ) ) {
 				WP_CLI::warning( sprintf( 'Post %d: %s', $post_id, $result->get_error_message() ) );
@@ -337,7 +337,7 @@ class Lang_CLI_Translation_Command {
 			WP_CLI::error( sprintf( 'Could not find the post with ID %s.', $id ) );
 		}
 
-		if ( ! lang_is_translatable_post_type( $post->post_type ) ) {
+		if ( ! multilingual_is_translatable_post_type( $post->post_type ) ) {
 			WP_CLI::error( sprintf( 'The post type %s is not translatable.', $post->post_type ) );
 		}
 
@@ -351,10 +351,10 @@ class Lang_CLI_Translation_Command {
 	 * @return string Locale.
 	 */
 	private function get_language( $language ) {
-		$locale = lang_get_language_from_tag( $language );
+		$locale = multilingual_get_language_from_tag( $language );
 
 		if ( ! $locale ) {
-			WP_CLI::error( sprintf( '%s is not a language of the site. See `wp lang language list`.', $language ) );
+			WP_CLI::error( sprintf( '%s is not a language of the site. See `wp multilingual language list`.', $language ) );
 		}
 
 		return $locale;

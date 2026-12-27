@@ -2,10 +2,10 @@
 /**
  * Tests for queries, permalinks and what the front end shows.
  *
- * @package Lang
+ * @package Multilingual
  */
 
-class Test_Lang_Frontend extends Lang_TestCase {
+class Test_Multilingual_Frontend extends Multilingual_TestCase {
 
 	const CONTENT = '<!-- wp:paragraph --><p>Hello world</p><!-- /wp:paragraph -->';
 
@@ -18,7 +18,7 @@ class Test_Lang_Frontend extends Lang_TestCase {
 		$both    = $this->create_translated_post( array( 'post_date' => '2026-01-01 00:00:00' ) );
 		$english = self::factory()->post->create( array( 'post_date' => '2026-02-01 00:00:00' ) );
 		$spanish = self::factory()->post->create( array( 'post_date' => '2026-03-01 00:00:00' ) );
-		lang_set_post_language( $spanish, 'es_ES' );
+		multilingual_set_post_language( $spanish, 'es_ES' );
 
 		$this->assertSame( array( $spanish, $both ), $this->query( 'es_ES' ) );
 		$this->assertSame( array( $spanish, $both ), $this->query( 'es-ES' ) );
@@ -46,7 +46,7 @@ class Test_Lang_Frontend extends Lang_TestCase {
 
 	public function test_posts_not_indexed_yet_are_in_the_fallback_language() {
 		$post_id = self::factory()->post->create();
-		lang_empty_index();
+		multilingual_empty_index();
 
 		$this->assertSame( array( $post_id ), $this->query( 'en_US' ) );
 		$this->assertSame( array(), $this->query( 'es_ES' ) );
@@ -56,8 +56,8 @@ class Test_Lang_Frontend extends Lang_TestCase {
 		$post_id = $this->create_translated_post();
 
 		$this->assertSame( home_url( '/hello/' ), get_permalink( $post_id ) );
-		$this->assertSame( home_url( '/hola/?lang=es-ES' ), lang_get_post_permalink( $post_id, 'es_ES' ) );
-		$this->assertSame( home_url( '/hello/' ), lang_get_post_permalink( $post_id, 'ca' ), 'Not translated: the source.' );
+		$this->assertSame( home_url( '/hola/?lang=es-ES' ), multilingual_get_post_permalink( $post_id, 'es_ES' ) );
+		$this->assertSame( home_url( '/hello/' ), multilingual_get_post_permalink( $post_id, 'ca' ), 'Not translated: the source.' );
 	}
 
 	public function test_translated_slug_opens_the_post() {
@@ -78,7 +78,7 @@ class Test_Lang_Frontend extends Lang_TestCase {
 		$this->assertSame( 'Hola mundo', trim( wp_strip_all_tags( get_the_excerpt( $post_id ) ) ) );
 		$this->assertStringContainsString( 'lang="es-ES"', get_language_attributes() );
 
-		$links = get_echo( 'lang_print_hreflang_links' );
+		$links = get_echo( 'multilingual_print_hreflang_links' );
 		$this->assertStringContainsString( 'hreflang="en-US" href="' . home_url( '/hello/' ) . '"', $links );
 		$this->assertStringContainsString( 'hreflang="es-ES" href="' . home_url( '/hola/?lang=es-ES' ) . '"', $links );
 
@@ -108,7 +108,7 @@ class Test_Lang_Frontend extends Lang_TestCase {
 			array( 'title' => 'Equipo' )
 		);
 
-		$this->assertSame( home_url( '/empresa/equipo/?lang=es-ES' ), lang_get_post_permalink( $child, 'es_ES' ) );
+		$this->assertSame( home_url( '/empresa/equipo/?lang=es-ES' ), multilingual_get_post_permalink( $child, 'es_ES' ) );
 
 		$this->visit( '/empresa/equipo/?lang=es-ES' );
 		$this->assertTrue( is_page( $child ) );
@@ -129,11 +129,11 @@ class Test_Lang_Frontend extends Lang_TestCase {
 				'supports'     => array( 'title', 'editor', 'custom-fields' ),
 			)
 		);
-		lang_register_translation_meta();
+		multilingual_register_translation_meta();
 		flush_rewrite_rules();
 		$book = $this->create_translated_post( array( 'post_type' => 'book' ) );
 
-		$this->assertSame( home_url( '/book/hola/?lang=es-ES' ), lang_get_post_permalink( $book, 'es_ES' ) );
+		$this->assertSame( home_url( '/book/hola/?lang=es-ES' ), multilingual_get_post_permalink( $book, 'es_ES' ) );
 		$this->visit( '/book/hola/?lang=es-ES' );
 		$this->assertTrue( is_singular( 'book' ) );
 		$this->assertSame( $book, get_queried_object_id() );
@@ -178,12 +178,12 @@ class Test_Lang_Frontend extends Lang_TestCase {
 	public function test_untranslated_post_falls_back() {
 		$post_id = $this->create_translated_post( array( 'post_status' => 'private' ), array( 'excerpt' => '' ) );
 
-		lang_switch_language( 'es_ES' );
+		multilingual_switch_language( 'es_ES' );
 		$this->assertSame( 'Private: Hola', get_the_title( $post_id ) );
-		lang_switch_language( 'ca' );
+		multilingual_switch_language( 'ca' );
 		$this->assertSame( 'Private: Hello', get_the_title( $post_id ) );
-		lang_restore_language();
-		$this->assertSame( 'es_ES', lang_get_current_language() );
+		multilingual_restore_language();
+		$this->assertSame( 'es_ES', multilingual_get_current_language() );
 	}
 
 	/**

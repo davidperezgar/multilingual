@@ -2,7 +2,7 @@
 /**
  * Reads and replaces the attributes that a block keeps in its markup.
  *
- * @package Lang
+ * @package Multilingual
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
  *
  * @since n.e.x.t
  */
-class Lang_Block_HTML extends WP_HTML_Tag_Processor {
+class Multilingual_Block_HTML extends WP_HTML_Tag_Processor {
 
 	/**
 	 * Returns a processor stopped at the first tag that matches a selector.
@@ -24,7 +24,7 @@ class Lang_Block_HTML extends WP_HTML_Tag_Processor {
 	 *
 	 * @param string $html     Markup.
 	 * @param string $selector Tag names, separated by commas.
-	 * @return Lang_Block_HTML|null
+	 * @return Multilingual_Block_HTML|null
 	 */
 	public static function find( $html, $selector ) {
 		foreach ( explode( ',', $selector ) as $tag_name ) {
@@ -51,8 +51,8 @@ class Lang_Block_HTML extends WP_HTML_Tag_Processor {
 		$tag_name = $this->get_tag();
 		$depth    = 1;
 
-		$this->set_bookmark( 'lang' );
-		$start = $this->bookmarks['lang']->start + $this->bookmarks['lang']->length;
+		$this->set_bookmark( 'multilingual' );
+		$start = $this->bookmarks['multilingual']->start + $this->bookmarks['multilingual']->length;
 		$end   = strlen( $this->html );
 
 		while ( $this->next_tag(
@@ -64,8 +64,8 @@ class Lang_Block_HTML extends WP_HTML_Tag_Processor {
 			$depth += $this->is_tag_closer() ? -1 : 1;
 
 			if ( 0 === $depth ) {
-				$this->set_bookmark( 'lang' );
-				$end = $this->bookmarks['lang']->start;
+				$this->set_bookmark( 'multilingual' );
+				$end = $this->bookmarks['multilingual']->start;
 				break;
 			}
 		}

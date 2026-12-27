@@ -9,7 +9,7 @@
  * language before the main query runs, so the rest of WordPress finds the
  * post as usual.
  *
- * @package Lang
+ * @package Multilingual
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -23,12 +23,12 @@ defined( 'ABSPATH' ) || exit;
  * @param string      $locale Locale.
  * @return string|false URL. Without a translation, the URL in the source language.
  */
-function lang_get_post_permalink( $post, $locale ) {
-	$switched  = lang_switch_language( $locale );
+function multilingual_get_post_permalink( $post, $locale ) {
+	$switched  = multilingual_switch_language( $locale );
 	$permalink = get_permalink( $post );
 
 	if ( $switched ) {
-		lang_restore_language();
+		multilingual_restore_language();
 	}
 
 	return $permalink;
@@ -44,18 +44,18 @@ function lang_get_post_permalink( $post, $locale ) {
  * @param bool    $leavename Whether to keep the post name placeholder.
  * @return string
  */
-function lang_filter_post_link( $permalink, $post, $leavename = false ) {
+function multilingual_filter_post_link( $permalink, $post, $leavename = false ) {
 	static $running = false;
 
-	if ( $running || ! $post instanceof WP_Post || ! lang_is_translatable_post_type( $post->post_type ) ) {
+	if ( $running || ! $post instanceof WP_Post || ! multilingual_is_translatable_post_type( $post->post_type ) ) {
 		return $permalink;
 	}
 
-	$locale = lang_get_displayed_post_language( $post );
+	$locale = multilingual_get_displayed_post_language( $post );
 
 	// Hierarchical post types get their path from get_page_uri().
-	if ( ! $leavename && ! is_post_type_hierarchical( $post->post_type ) && lang_get_post_language( $post ) !== $locale ) {
-		$translation = lang_get_post_translation( $post, $locale );
+	if ( ! $leavename && ! is_post_type_hierarchical( $post->post_type ) && multilingual_get_post_language( $post ) !== $locale ) {
+		$translation = multilingual_get_post_translation( $post, $locale );
 
 		if ( '' !== $translation['slug'] ) {
 			$translated            = clone $post;
@@ -68,14 +68,14 @@ function lang_filter_post_link( $permalink, $post, $leavename = false ) {
 	}
 
 	// With a domain per language, drafts are shown where the user is logged in.
-	if ( 'domain' === lang_get_url_strategy() && ! in_array( $post->post_status, array( 'publish', 'private' ), true ) ) {
-		$locale = lang_get_default_language();
+	if ( 'domain' === multilingual_get_url_strategy() && ! in_array( $post->post_status, array( 'publish', 'private' ), true ) ) {
+		$locale = multilingual_get_default_language();
 	}
 
-	return lang_get_url_for_language( $permalink, $locale );
+	return multilingual_get_url_for_language( $permalink, $locale );
 }
-add_filter( 'post_link', 'lang_filter_post_link', 10, 3 );
-add_filter( 'post_type_link', 'lang_filter_post_link', 10, 3 );
+add_filter( 'post_link', 'multilingual_filter_post_link', 10, 3 );
+add_filter( 'post_type_link', 'multilingual_filter_post_link', 10, 3 );
 
 /**
  * Adds the language to the permalink of a page.
@@ -86,10 +86,10 @@ add_filter( 'post_type_link', 'lang_filter_post_link', 10, 3 );
  * @param int    $post_id Page ID.
  * @return string
  */
-function lang_filter_page_link( $link, $post_id ) {
-	return lang_filter_post_link( $link, get_post( $post_id ) );
+function multilingual_filter_page_link( $link, $post_id ) {
+	return multilingual_filter_post_link( $link, get_post( $post_id ) );
 }
-add_filter( 'page_link', 'lang_filter_page_link', 10, 2 );
+add_filter( 'page_link', 'multilingual_filter_page_link', 10, 2 );
 
 /**
  * Translates the path of a post of a hierarchical type: its slug and the slugs of its parents.
@@ -100,16 +100,16 @@ add_filter( 'page_link', 'lang_filter_page_link', 10, 2 );
  * @param WP_Post $page Post.
  * @return string
  */
-function lang_filter_page_uri( $uri, $page ) {
-	if ( ! lang_has_language_context() || ! lang_is_translatable_post_type( $page->post_type ) ) {
+function multilingual_filter_page_uri( $uri, $page ) {
+	if ( ! multilingual_has_language_context() || ! multilingual_is_translatable_post_type( $page->post_type ) ) {
 		return $uri;
 	}
 
-	$locale = lang_get_displayed_post_language( $page );
+	$locale = multilingual_get_displayed_post_language( $page );
 
-	return lang_get_post_language( $page ) === $locale ? $uri : lang_get_translated_page_uri( $page, $locale );
+	return multilingual_get_post_language( $page ) === $locale ? $uri : multilingual_get_translated_page_uri( $page, $locale );
 }
-add_filter( 'get_page_uri', 'lang_filter_page_uri', 10, 2 );
+add_filter( 'get_page_uri', 'multilingual_filter_page_uri', 10, 2 );
 
 /**
  * Returns the path of a post of a hierarchical type in a language.
@@ -122,11 +122,11 @@ add_filter( 'get_page_uri', 'lang_filter_page_uri', 10, 2 );
  * @param string  $locale Locale.
  * @return string
  */
-function lang_get_translated_page_uri( $page, $locale ) {
+function multilingual_get_translated_page_uri( $page, $locale ) {
 	$path = array();
 
 	foreach ( array_merge( array( $page->ID ), get_post_ancestors( $page ) ) as $post_id ) {
-		$translation = lang_is_translation_visible( $post_id, $locale ) ? lang_get_post_translation( $post_id, $locale ) : null;
+		$translation = multilingual_is_translation_visible( $post_id, $locale ) ? multilingual_get_post_translation( $post_id, $locale ) : null;
 		$slug        = $translation && '' !== $translation['slug'] ? $translation['slug'] : get_post_field( 'post_name', $post_id );
 
 		if ( '' !== $slug ) {
@@ -147,14 +147,14 @@ function lang_get_translated_page_uri( $page, $locale ) {
  * @param string $post_type Post type.
  * @return WP_Post|null
  */
-function lang_get_post_by_path( $path, $locale, $post_type ) {
+function multilingual_get_post_by_path( $path, $locale, $post_type ) {
 	$path = trim( rawurldecode( $path ), '/' );
-	$ids  = lang_get_posts_by_slug( basename( $path ), $locale, $post_type );
+	$ids  = multilingual_get_posts_by_slug( basename( $path ), $locale, $post_type );
 	$ids  = array_values(
 		array_filter(
 			$ids,
 			static function ( $id ) use ( $locale ) {
-				return lang_is_translation_visible( $id, $locale );
+				return multilingual_is_translation_visible( $id, $locale );
 			}
 		)
 	);
@@ -168,7 +168,7 @@ function lang_get_post_by_path( $path, $locale, $post_type ) {
 	foreach ( $ids as $id ) {
 		$post = get_post( $id );
 
-		if ( $post && lang_get_translated_page_uri( $post, $locale ) === $path ) {
+		if ( $post && multilingual_get_translated_page_uri( $post, $locale ) === $path ) {
 			return $post;
 		}
 	}
@@ -186,14 +186,14 @@ function lang_get_post_by_path( $path, $locale, $post_type ) {
  * @param WP_Post $post Post.
  * @return string
  */
-function lang_get_source_path( $post ) {
+function multilingual_get_source_path( $post ) {
 	if ( ! is_post_type_hierarchical( $post->post_type ) ) {
 		return $post->post_name;
 	}
 
-	remove_filter( 'get_page_uri', 'lang_filter_page_uri' );
+	remove_filter( 'get_page_uri', 'multilingual_filter_page_uri' );
 	$path = get_page_uri( $post );
-	add_filter( 'get_page_uri', 'lang_filter_page_uri', 10, 2 );
+	add_filter( 'get_page_uri', 'multilingual_filter_page_uri', 10, 2 );
 
 	return $path;
 }
@@ -205,23 +205,23 @@ function lang_get_source_path( $post ) {
  *
  * @param WP $wp WordPress environment.
  */
-function lang_translate_request( $wp ) {
-	if ( ! lang_has_language_context() ) {
+function multilingual_translate_request( $wp ) {
+	if ( ! multilingual_has_language_context() ) {
 		return;
 	}
 
 	$vars   = $wp->query_vars;
-	$locale = lang_get_current_language();
+	$locale = multilingual_get_current_language();
 
 	if ( isset( $vars['post_type'], $vars['name'] ) && is_string( $vars['post_type'] ) ) {
 		$post_type = $vars['post_type'];
 
-		if ( '' !== $vars['name'] && lang_is_translatable_post_type( $post_type ) ) {
-			$post   = lang_get_post_by_path( $vars['name'], $locale, $post_type );
+		if ( '' !== $vars['name'] && multilingual_is_translatable_post_type( $post_type ) ) {
+			$post   = multilingual_get_post_by_path( $vars['name'], $locale, $post_type );
 			$object = get_post_type_object( $post_type );
 
 			if ( $post ) {
-				$wp->query_vars['name'] = lang_get_source_path( $post );
+				$wp->query_vars['name'] = multilingual_get_source_path( $post );
 
 				if ( $object->query_var ) {
 					$wp->query_vars[ $object->query_var ] = $wp->query_vars['name'];
@@ -233,7 +233,7 @@ function lang_translate_request( $wp ) {
 	}
 
 	if ( ! empty( $vars['name'] ) ) {
-		$post = lang_get_post_by_path( $vars['name'], $locale, 'post' );
+		$post = multilingual_get_post_by_path( $vars['name'], $locale, 'post' );
 
 		if ( $post ) {
 			$wp->query_vars['name'] = $post->post_name;
@@ -246,12 +246,12 @@ function lang_translate_request( $wp ) {
 	// path ends up in the rule of posts or attachments, or in none.
 	if ( ! empty( $vars['name'] ) || ! empty( $vars['pagename'] ) || ! empty( $vars['attachment'] ) || ! empty( $vars['error'] ) ) {
 		$path = ! empty( $vars['pagename'] ) ? $vars['pagename'] : (string) $wp->request;
-		$page = '' === $path ? null : lang_get_post_by_path( $path, $locale, 'page' );
+		$page = '' === $path ? null : multilingual_get_post_by_path( $path, $locale, 'page' );
 
 		if ( $page ) {
 			unset( $wp->query_vars['name'], $wp->query_vars['attachment'], $wp->query_vars['error'] );
-			$wp->query_vars['pagename'] = lang_get_source_path( $page );
+			$wp->query_vars['pagename'] = multilingual_get_source_path( $page );
 		}
 	}
 }
-add_action( 'parse_request', 'lang_translate_request', 1 );
+add_action( 'parse_request', 'multilingual_translate_request', 1 );

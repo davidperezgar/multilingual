@@ -1,19 +1,19 @@
 # Roadmap
 
-Lang aims to reach **WordCamp Europe 2027 (Málaga, May 27–29)** as a feature plugin in beta on the wp.org directory, with a make/core post published and a merge proposal ready for a first core merge: the multilingual infrastructure (model, API, REST, query filtering), without UI.
+Multilingual aims to reach **WordCamp Europe 2027 (Málaga, May 27–29)** as a feature plugin in beta on the wp.org directory, with a make/core post published and a merge proposal ready for a first core merge: the multilingual infrastructure (model, API, REST, query filtering), without UI.
 
 Dates are estimates. Running F3 with F4, and F5 with F6, in parallel needs at least two contributors. Each phase is a GitHub milestone, and each task an issue.
 
 | Phase | When | Checkpoint |
 | --- | --- | --- |
-| [F1 · Model and API (v0.2)](https://github.com/davidperezgar/lang/milestone/1) | December 2026 to January 2027 | make/core post |
-| [F2 · URLs, routing and SEO (v0.3)](https://github.com/davidperezgar/lang/milestone/2) | February to mid-March 2027 | Beta on wp.org |
-| [F3 · Rest of the content (v0.4)](https://github.com/davidperezgar/lang/milestone/3) | Mid-March to April 2027 |  |
-| [F4 · Strings (v0.5)](https://github.com/davidperezgar/lang/milestone/4) | Mid-March to April 2027, in parallel with F3 |  |
-| [F5 · Editor workflow (v0.6)](https://github.com/davidperezgar/lang/milestone/5) | April to mid-May 2027 |  |
-| [F6 · Migration (v0.7)](https://github.com/davidperezgar/lang/milestone/6) | April to mid-May 2027, in parallel with F5 | Merge proposal the week before WCEU |
-| [WordCamp Europe 2027](https://github.com/davidperezgar/lang/milestone/7) | Málaga, May 27–29, 2027 | Talk, demo and Contributor Day |
-| [After WCEU](https://github.com/davidperezgar/lang/milestone/8) | Second half of 2027 |  |
+| [F1 · Model and API (v0.2)](https://github.com/davidperezgar/multilingual/milestone/1) | December 2026 to January 2027 | make/core post |
+| [F2 · URLs, routing and SEO (v0.3)](https://github.com/davidperezgar/multilingual/milestone/2) | February to mid-March 2027 | Beta on wp.org |
+| [F3 · Rest of the content (v0.4)](https://github.com/davidperezgar/multilingual/milestone/3) | Mid-March to April 2027 |  |
+| [F4 · Strings (v0.5)](https://github.com/davidperezgar/multilingual/milestone/4) | Mid-March to April 2027, in parallel with F3 |  |
+| [F5 · Editor workflow (v0.6)](https://github.com/davidperezgar/multilingual/milestone/5) | April to mid-May 2027 |  |
+| [F6 · Migration (v0.7)](https://github.com/davidperezgar/multilingual/milestone/6) | April to mid-May 2027, in parallel with F5 | Merge proposal the week before WCEU |
+| [WordCamp Europe 2027](https://github.com/davidperezgar/multilingual/milestone/7) | Málaga, May 27–29, 2027 | Talk, demo and Contributor Day |
+| [After WCEU](https://github.com/davidperezgar/multilingual/milestone/8) | Second half of 2027 |  |
 
 ## Why WCEU and not earlier
 
@@ -21,7 +21,7 @@ Phase 4 of the Gutenberg roadmap (multilingual) has no date or team yet, and rea
 
 ## Storage of the translations
 
-#2 stays open for discussion. Development goes ahead with one post for every language, after a [benchmark of several models](https://github.com/davidperezgar/lang-benchmark/pull/3).
+#2 stays open for discussion. Development goes ahead with one post for every language, after a [benchmark of several models](https://github.com/davidperezgar/multilingual-benchmark/pull/3).
 
 - **One post ID.** The core fields hold the source language. Whatever does not change between languages is stored once.
 - **Meta per language** for the title, the excerpt, the slug and any meta registered as `translatable`. Other meta is shared.
@@ -119,5 +119,5 @@ These are not blocking yet and have no issue:
 | Decision | Recommendation | Alternative |
 | --- | --- | --- |
 | Scope of the first merge | Infrastructure only (model, API, REST, queries), no UI | Everything at once: more impact, much more to review |
-| API prefix | `lang_*` in the plugin, `wp_*` only at merge | `wp_*` now: less work later, risk of colliding with core |
+| API prefix | `multilingual_*` in the plugin, `wp_*` only at merge | `wp_*` now: less work later, risk of colliding with core |
 | Project home | This repository until there is a core co-lead, then the WordPress GitHub organization | Move now: more visibility, less control over pace |

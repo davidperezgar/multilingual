@@ -2,15 +2,15 @@
 /**
  * Tests for the language switcher.
  *
- * @package Lang
+ * @package Multilingual
  */
 
-class Test_Lang_Switcher extends Lang_TestCase {
+class Test_Multilingual_Switcher extends Multilingual_TestCase {
 
 	public function set_up() {
 		parent::set_up();
 
-		update_option( 'lang_url_strategy', 'directory' );
+		update_option( 'multilingual_url_strategy', 'directory' );
 		$this->set_permalink_structure( '/%postname%/' );
 		$this->create_translated_post();
 	}
@@ -32,7 +32,7 @@ class Test_Lang_Switcher extends Lang_TestCase {
 	private function get_urls( $path, $args = array() ) {
 		$this->go_to( get_option( 'home' ) . $path );
 
-		return wp_list_pluck( lang_get_switcher_links( $args ), 'url', 'locale' );
+		return wp_list_pluck( multilingual_get_switcher_links( $args ), 'url', 'locale' );
 	}
 
 	public function test_post() {
@@ -45,7 +45,7 @@ class Test_Lang_Switcher extends Lang_TestCase {
 			$this->get_urls( '/es/hola/' ),
 			'A language without the post links to its home page.'
 		);
-		$this->assertSame( array( false, true, false ), wp_list_pluck( lang_get_switcher_links(), 'current' ) );
+		$this->assertSame( array( false, true, false ), wp_list_pluck( multilingual_get_switcher_links(), 'current' ) );
 		$this->assertSame(
 			array( 'en_US' => 'http://example.org/hello/' ),
 			$this->get_urls(
@@ -77,24 +77,24 @@ class Test_Lang_Switcher extends Lang_TestCase {
 		self::factory()->post->create();
 		$this->assertSame( 'http://example.org/es/', $this->get_urls( '/page/2/' )['es_ES'], 'The first page.' );
 
-		update_option( 'lang_url_strategy', 'none' );
+		update_option( 'multilingual_url_strategy', 'none' );
 		$this->assertSame( 'http://example.org/?lang=es-ES', $this->get_urls( '/' )['es_ES'] );
 	}
 
 	public function test_block() {
 		$this->go_to( '/es/hola/' );
-		$html = do_blocks( '<!-- wp:lang/language-switcher {"display":"code"} /-->' );
+		$html = do_blocks( '<!-- wp:multilingual/language-switcher {"display":"code"} /-->' );
 
-		$this->assertStringContainsString( '<ul class="wp-block-lang-language-switcher" aria-label="Languages">', $html );
+		$this->assertStringContainsString( '<ul class="wp-block-multilingual-language-switcher" aria-label="Languages">', $html );
 		$this->assertStringContainsString( '<a href="http://example.org/hello/" hreflang="en-US" lang="en-US" title="English">EN</a>', $html );
 		$this->assertStringContainsString( 'is-current"><a href="http://example.org/es/hola/" hreflang="es-ES" lang="es-ES" aria-current="true"', $html );
-		$this->assertContains( 'lang/language-switcher', apply_filters( 'block_core_navigation_listable_blocks', array() ) );
+		$this->assertContains( 'multilingual/language-switcher', apply_filters( 'block_core_navigation_listable_blocks', array() ) );
 	}
 
 	public function test_names_with_the_same_language() {
-		$this->assertSame( 'English', lang_get_short_language_name( 'en_US' ) );
+		$this->assertSame( 'English', multilingual_get_short_language_name( 'en_US' ) );
 
-		update_option( 'lang_languages', array( 'en_GB' ) );
-		$this->assertSame( 'English (United States)', lang_get_short_language_name( 'en_US' ) );
+		update_option( 'multilingual_languages', array( 'en_GB' ) );
+		$this->assertSame( 'English (United States)', multilingual_get_short_language_name( 'en_US' ) );
 	}
 }
