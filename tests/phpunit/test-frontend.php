@@ -91,6 +91,52 @@ class Test_Multilingual_Frontend extends Multilingual_TestCase {
 		$this->assertTrue( is_404(), 'The slug belongs to another language.' );
 	}
 
+	public function test_rendered_language_follows_every_change() {
+		$post_id = $this->create_translated_post(
+			array( 'post_content' => self::CONTENT ),
+			array( 'content' => str_replace( 'Hello world', 'Hola mundo', self::CONTENT ) )
+		);
+		$render  = static function () use ( $post_id ) {
+			$block = new WP_Block( parse_blocks( get_post( $post_id )->post_content )[0], array( 'postId' => $post_id ) );
+
+			return trim( wp_strip_all_tags( $block->render() ) );
+		};
+
+		multilingual_switch_language( 'es_ES' );
+		$this->assertSame( 'Hola mundo', $render() );
+		$this->assertSame( 'Hola mundo', $render(), 'The second time it is not worked out again.' );
+
+		multilingual_switch_language( 'en_US' );
+		$this->assertSame( 'Hello world', $render() );
+		multilingual_restore_language();
+		$this->assertSame( 'Hola mundo', $render() );
+
+		multilingual_set_translation_status( $post_id, 'es_ES', 'draft' );
+		$this->assertSame( 'Hello world', $render(), 'Visitors do not see drafts.' );
+
+		$_GET['preview'] = 'true';
+		$this->assertSame( 'Hello world', $render() );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+		$this->assertSame( 'Hola mundo', $render(), 'Editors see them in a preview.' );
+		unset( $_GET['preview'] );
+		$this->assertSame( 'Hello world', $render() );
+
+		multilingual_set_translation_status( $post_id, 'es_ES', 'publish' );
+		$this->assertSame( 'Hola mundo', $render() );
+
+		update_option( 'multilingual_languages', array( 'ca' ) );
+		$this->assertSame( 'Hello world', $render(), 'Spanish is not a language of the site.' );
+		update_option( 'multilingual_languages', array( 'es_ES', 'ca' ) );
+		$this->assertSame( 'Hola mundo', $render() );
+
+		multilingual_delete_translation( $post_id, 'es_ES' );
+		$this->assertSame( 'Hello world', $render() );
+
+		$other = self::factory()->post->create( array( 'post_content' => self::CONTENT ) );
+		$this->assertSame( 'en_US', multilingual_get_rendered_language( $other ) );
+		$this->assertSame( 'es_ES', multilingual_get_rendered_language( 0 ), 'A template is in the current language.' );
+	}
+
 	public function test_page_paths_are_translated() {
 		$parent = $this->create_translated_post(
 			array(

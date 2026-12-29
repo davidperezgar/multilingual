@@ -85,13 +85,47 @@ function multilingual_get_bound_value( $args, $block, $attribute = '' ) {
  * @return string Locale.
  */
 function multilingual_get_rendered_language( $post_id ) {
-	$locale = $post_id ? multilingual_get_displayed_post_language( $post_id ) : null;
+	static $last_state = null, $last_locale = '';
 
-	if ( $locale ) {
-		return $locale;
+	$post = $post_id ? get_post( $post_id ) : null;
+
+	if ( ! $post ) {
+		return multilingual_has_language_context() ? multilingual_get_current_language() : multilingual_get_default_language();
 	}
 
-	return multilingual_has_language_context() ? multilingual_get_current_language() : multilingual_get_default_language();
+	/*
+	 * Every translated block of a post asks for this, and the answer needs all its content.
+	 * It is kept while nothing it depends on changes. PHP does not copy the content or the
+	 * meta to compare them, so the size of the post does not matter.
+	 */
+	$provider = multilingual_get_provider( $post );
+	$state    = array(
+		get_current_blog_id(),
+		$post->ID,
+		$post->post_content,
+		get_post_meta( $post->ID ),
+		multilingual_has_language_context() ? multilingual_get_current_language() : '',
+		multilingual_get_languages(),
+		multilingual_get_fallback_language(),
+		$provider->get_name(),
+		// Who can edit the post sees its drafts in a preview.
+		get_current_user_id(),
+		! empty( $_GET['preview'] ), // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only part of the key.
+	);
+
+	if ( $state === $last_state ) {
+		return $last_locale;
+	}
+
+	$locale = (string) multilingual_get_displayed_post_language( $post );
+
+	// Another provider can store the translations where a change is not seen here.
+	if ( in_array( $provider->get_name(), array( 'blocks', 'meta' ), true ) ) {
+		$last_state  = $state;
+		$last_locale = $locale;
+	}
+
+	return $locale;
 }
 
 /**

@@ -288,7 +288,7 @@ function multilingual_has_variants( $content ) {
  * @return bool
  */
 function multilingual_is_multilingual_content( $content ) {
-	return multilingual_has_variants( $content ) || false !== strpos( $content, '"' . MULTILINGUAL_BINDINGS_SOURCE . '"' ) || false !== strpos( $content, '"languages":[' );
+	return false !== strpos( $content, '"' . MULTILINGUAL_BINDINGS_SOURCE . '"' ) || multilingual_has_variants( $content ) || false !== strpos( $content, '"languages":[' );
 }
 
 /**
